@@ -316,6 +316,11 @@
             <button type="button" onclick="navigateTo('download')" class="px-3 py-1.5 rounded-lg bg-[#3B2F0B]/70 border border-ma-yellow/40 hover:border-ma-yellow text-ma-yellow transition-colors">4. Download</button>
           </div>
         </div>
+
+        <!-- Watermark -->
+        <div class="mt-6 text-[11px] font-mono tracking-wider text-ma-muted/70 select-none">
+          by:ismailhanns
+        </div>
       </div>
     </section>
 
@@ -345,7 +350,7 @@
             <input
               id="setupFixtureName"
               type="text"
-              value="Beam 230 7R"
+              value=""
               placeholder="Contoh: Beam 230 7R atau Par LED 54x3W RGBW"
               oninput="handleSetupChange()"
               class="w-full h-11 px-3.5 rounded-lg bg-ma-elevated border border-ma-border text-sm text-ma-text placeholder-ma-muted/60 focus:outline-none focus:border-ma-yellow focus:ring-1 focus:ring-ma-yellow/50 transition-all"
@@ -361,7 +366,7 @@
               <input
                 id="setupManufacturer"
                 type="text"
-                value="Generic"
+                value=""
                 placeholder="Generic"
                 oninput="handleSetupChange()"
                 class="w-full h-11 px-3.5 rounded-lg bg-ma-elevated border border-ma-border text-sm text-ma-text placeholder-ma-muted/60 focus:outline-none focus:border-ma-yellow focus:ring-1 focus:ring-ma-yellow/50 transition-all"
@@ -375,7 +380,7 @@
               <input
                 id="setupShortName"
                 type="text"
-                value="BM230"
+                value=""
                 maxlength="12"
                 placeholder="BM230 / PAR54"
                 oninput="handleSetupChange()"
@@ -1407,9 +1412,9 @@
      */
     const state = {
       currentView: 'start',
-      fixtureName: 'Beam 230 7R',
-      manufacturer: 'Generic',
-      shortName: 'BM230',
+      fixtureName: '',
+      manufacturer: '',
+      shortName: '',
       setupChannelCount: 16,
       channels: [],
       generator: {
@@ -1780,8 +1785,8 @@
       const shortVal = document.getElementById('setupShortName')?.value ?? '';
 
       state.fixtureName = nameVal;
-      state.manufacturer = mfgVal || 'Generic';
-      state.shortName = (shortVal || nameVal.slice(0, 6) || 'FIX1').toUpperCase();
+      state.manufacturer = mfgVal;
+      state.shortName = shortVal.toUpperCase();
 
       const titleEl = document.getElementById('stepperFixtureTitle');
       if (titleEl) titleEl.textContent = state.fixtureName || 'Untitled Fixture';
@@ -2847,11 +2852,11 @@ ${blocks.join('\n')}
     }
 
     function startNewFixture() {
-      state.fixtureName = 'Par LED 54x3W RGBW';
-      state.manufacturer = 'Generic';
-      state.shortName = 'PAR54';
-      state.setupChannelCount = 7;
-      state.channels = buildTemplateRows('par7');
+      state.fixtureName = '';
+      state.manufacturer = '';
+      state.shortName = '';
+      state.setupChannelCount = 16;
+      state.channels = buildTemplateRows('beam16');
       state.generator.modeName = 'Standard';
       state.generator.customFilename = '';
       navigateTo('setup');
