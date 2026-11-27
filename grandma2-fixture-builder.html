@@ -1015,6 +1015,48 @@
 
     <!-- Drawer Body -->
     <div class="flex-1 overflow-y-auto p-5 space-y-5">
+      <!-- Physical & Encoder Range (From / To — Pan/Tilt Degrees) -->
+      <div class="p-3.5 rounded-xl bg-ma-canvas border border-ma-border space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono uppercase tracking-wider text-ma-text font-semibold">From / To (Physical &amp; Encoder)</span>
+          <span id="drawerPhysBadge" class="px-2 py-0.5 rounded bg-[#0F293A] border border-[#38BDF8]/30 font-mono text-[10px] text-[#38BDF8]">Derajat (°)</span>
+        </div>
+
+        <div class="grid grid-cols-12 gap-2 items-end">
+          <div class="col-span-5">
+            <label for="drawerPhysFrom" class="block text-[10px] font-mono text-ma-muted mb-1">From (Min / From Phys)</label>
+            <input
+              id="drawerPhysFrom"
+              type="number"
+              step="any"
+              placeholder="-270"
+              class="w-full h-9 px-2.5 rounded-lg bg-ma-elevated border border-ma-border focus:border-[#38BDF8] font-mono text-xs text-ma-text text-center focus:outline-none"
+            />
+          </div>
+          <div class="col-span-5">
+            <label for="drawerPhysTo" class="block text-[10px] font-mono text-ma-muted mb-1">To (Max / To Phys)</label>
+            <input
+              id="drawerPhysTo"
+              type="number"
+              step="any"
+              placeholder="270"
+              class="w-full h-9 px-2.5 rounded-lg bg-ma-elevated border border-ma-border focus:border-[#38BDF8] font-mono text-xs text-ma-text text-center focus:outline-none"
+            />
+          </div>
+          <div class="col-span-2">
+            <button type="button" onclick="invertDrawerPhysRange()" title="Balik arah From ↔ To (Invert 3D)"
+              class="w-full h-9 rounded-lg bg-ma-elevated hover:bg-[#262E3B] border border-ma-border hover:border-[#38BDF8]/60 text-xs font-mono text-[#38BDF8] flex items-center justify-center transition-colors">
+              ⇄
+            </button>
+          </div>
+        </div>
+
+        <div id="drawerPhysPresets" class="flex flex-wrap gap-1.5"></div>
+        <p id="drawerPhysHint" class="text-[10.5px] text-ma-muted leading-relaxed">
+          Untuk Pan &amp; Tilt, nilai ini mengisi <span class="font-mono text-ma-text">from/to</span> dan <span class="font-mono text-[#38BDF8]">physfrom/physto</span> di XML grandMA2 (MA3D &amp; Stage View).
+        </p>
+      </div>
+
       <!-- Visual 0-255 Range Bar -->
       <div class="space-y-1.5">
         <div class="flex items-center justify-between text-[11px] font-mono text-ma-muted">
@@ -1476,8 +1518,30 @@
       return Math.round((Number(val) / 255) * 100) + '%';
     }
 
+    function getDefaultPhysRange(attrKey) {
+      if (attrKey === 'pan') return { physFrom: -270, physTo: 270 };
+      if (attrKey === 'tilt') return { physFrom: -135, physTo: 135 };
+      return { physFrom: 0, physTo: 1 };
+    }
+
+    function hasCustomPhysDisplay(ch, attrKey) {
+      if (attrKey === 'pan' || attrKey === 'tilt') return true;
+      const pf = Number(ch?.physFrom);
+      const pt = Number(ch?.physTo);
+      return Number.isFinite(pf) && Number.isFinite(pt) && (pf !== 0 || pt !== 1);
+    }
+
+    function formatPhysLabel(ch) {
+      const def = getDefaultPhysRange(ch?.attrKey);
+      const pf = Number.isFinite(Number(ch?.physFrom)) ? Number(ch.physFrom) : def.physFrom;
+      const pt = Number.isFinite(Number(ch?.physTo)) ? Number(ch.physTo) : def.physTo;
+      const unit = (ch?.attrKey === 'pan' || ch?.attrKey === 'tilt') ? '°' : '';
+      return `${pf}${unit}..${pt}${unit}`;
+    }
+
     function makeChannel(attrKey, overrides = {}) {
       const meta = getAttr(attrKey);
+      const defPhys = getDefaultPhysRange(meta.key);
       let ranges = [];
 
       if (attrKey === 'strobe') {
@@ -1518,6 +1582,8 @@
         manualLabel: '',
         defaultVal: meta.def,
         highlightVal: meta.hl,
+        physFrom: defPhys.physFrom,
+        physTo: defPhys.physTo,
         ranges,
         ...overrides,
       };
@@ -2023,10 +2089,16 @@
                 class="h-8 px-2.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
                   rangeCount > 0
                     ? 'bg-[#3B2F0B]/60 border-ma-yellow/40 text-ma-yellow hover:bg-[#3B2F0B]'
+                    : hasCustomPhysDisplay(ch, meta.key)
+                    ? 'bg-[#0F293A]/60 border-[#38BDF8]/40 text-[#38BDF8] hover:bg-[#0F293A]'
                     : 'bg-ma-elevated/60 border-ma-border text-ma-muted hover:text-ma-text hover:border-ma-muted/60'
                 }">
-                <span>Edit Range</span>
-                <span class="font-mono text-[11px] px-1.5 py-0.2 rounded ${rangeCount > 0 ? 'bg-ma-yellow text-ma-canvas font-bold' : 'bg-ma-canvas text-ma-muted'}">${rangeCount}</span>
+                ${hasCustomPhysDisplay(ch, meta.key)
+                  ? `<span class="font-mono text-[11px]">${formatPhysLabel(ch)}</span>`
+                  : `<span>Edit Range</span>`}
+                ${rangeCount > 0 || !hasCustomPhysDisplay(ch, meta.key)
+                  ? `<span class="font-mono text-[11px] px-1.5 py-0.2 rounded ${rangeCount > 0 ? 'bg-ma-yellow text-ma-canvas font-bold' : 'bg-ma-canvas text-ma-muted'}">${rangeCount}</span>`
+                  : ''}
               </button>
             </td>
 
@@ -2116,6 +2188,8 @@
         fineCh: '',
         defaultVal: src.defaultVal,
         highlightVal: src.highlightVal,
+        physFrom: src.physFrom,
+        physTo: src.physTo,
         ranges: src.ranges.map((r) => ({ ...r })),
       });
       state.channels.splice(idx + 1, 0, copy);
@@ -2376,6 +2450,8 @@
       state.channels[idx].isFinePartner = meta.key.endsWith('_fine');
       state.channels[idx].defaultVal = meta.def;
       state.channels[idx].highlightVal = meta.hl;
+      state.channels[idx].physFrom = fresh.physFrom;
+      state.channels[idx].physTo = fresh.physTo;
       if (fresh.ranges.length > 0 && state.channels[idx].ranges.length === 0) {
         state.channels[idx].ranges = fresh.ranges;
       }
@@ -2396,12 +2472,19 @@
 
       const meta = getAttr(ch.attrKey);
       const cat = getCatStyle(meta.category);
+      const defPhys = getDefaultPhysRange(meta.key);
+      const pf = Number.isFinite(Number(ch.physFrom)) ? Number(ch.physFrom) : defPhys.physFrom;
+      const pt = Number.isFinite(Number(ch.physTo)) ? Number(ch.physTo) : defPhys.physTo;
 
       document.getElementById('drawerHeading').textContent = `CH ${pad2(rowIndex + 1)} — ${meta.label}`;
       const badge = document.getElementById('drawerAttrBadge');
       badge.textContent = meta.ma2Id;
       badge.style.backgroundColor = cat.bg;
       badge.style.color = cat.text;
+
+      document.getElementById('drawerPhysFrom').value = pf;
+      document.getElementById('drawerPhysTo').value = pt;
+      renderDrawerPhysPresets(meta.key);
 
       renderDrawerQuickPresets();
       renderDrawerRanges();
@@ -2411,6 +2494,62 @@
       drawer.setAttribute('aria-hidden', 'false');
       drawer.classList.remove('translate-x-full');
       renderTableRows();
+    }
+
+    function renderDrawerPhysPresets(attrKey) {
+      const box = document.getElementById('drawerPhysPresets');
+      const badge = document.getElementById('drawerPhysBadge');
+      const hint = document.getElementById('drawerPhysHint');
+
+      let presets = [];
+      if (attrKey === 'pan') {
+        badge.textContent = 'Pan Derajat (°)';
+        hint.innerHTML = 'Atur sudut putar Pan grandMA2 (mis. <span class="font-mono text-ma-text">-270</span> s/d <span class="font-mono text-ma-text">270</span> untuk 540°). Mengisi <span class="font-mono text-ma-text">from/to</span> &amp; <span class="font-mono text-[#38BDF8]">physfrom/physto</span> di XML.';
+        presets = [
+          { label: '540° (-270..270)', from: -270, to: 270 },
+          { label: '630° (-315..315)', from: -315, to: 315 },
+          { label: '450° (-225..225)', from: -225, to: 225 },
+          { label: '360° (-180..180)', from: -180, to: 180 },
+        ];
+      } else if (attrKey === 'tilt') {
+        badge.textContent = 'Tilt Derajat (°)';
+        hint.innerHTML = 'Atur sudut gerak Tilt grandMA2 (mis. <span class="font-mono text-ma-text">-135</span> s/d <span class="font-mono text-ma-text">135</span> untuk 270°). Mengisi <span class="font-mono text-ma-text">from/to</span> &amp; <span class="font-mono text-[#38BDF8]">physfrom/physto</span> di XML.';
+        presets = [
+          { label: '270° (-135..135)', from: -135, to: 135 },
+          { label: '250° (-125..125)', from: -125, to: 125 },
+          { label: '260° (-130..130)', from: -130, to: 130 },
+          { label: '180° (-90..90)', from: -90, to: 90 },
+        ];
+      } else {
+        badge.textContent = 'Physical 0 → 1';
+        hint.innerHTML = 'Nilai <span class="font-mono text-ma-text">physfrom/physto</span> untuk visualisasi 3D grandMA2 (default 0 sampai 1).';
+        presets = [
+          { label: 'Default (0..1)', from: 0, to: 1 },
+          { label: 'Persen (0..100)', from: 0, to: 100 },
+        ];
+      }
+
+      window.__physPresets = presets;
+      box.innerHTML = presets.map((p, i) => `
+        <button type="button" onclick="applyDrawerPhysPreset(${i})" class="px-2 py-1 rounded bg-ma-elevated hover:bg-[#0F293A] border border-ma-border hover:border-[#38BDF8]/60 font-mono text-[10px] text-ma-muted hover:text-[#38BDF8] transition-colors">
+          ${p.label}
+        </button>
+      `).join('');
+    }
+
+    function applyDrawerPhysPreset(idx) {
+      const p = window.__physPresets?.[idx];
+      if (!p) return;
+      document.getElementById('drawerPhysFrom').value = p.from;
+      document.getElementById('drawerPhysTo').value = p.to;
+    }
+
+    function invertDrawerPhysRange() {
+      const fromEl = document.getElementById('drawerPhysFrom');
+      const toEl = document.getElementById('drawerPhysTo');
+      const curFrom = fromEl.value;
+      fromEl.value = toEl.value;
+      toEl.value = curFrom;
     }
 
     function closeRangeDrawer() {
@@ -2546,14 +2685,21 @@
     function saveRangeDrawer() {
       const idx = state.activeDrawerRow;
       if (idx === null || !state.channels[idx]) return;
-      state.channels[idx].ranges = state.tempRanges.map((r) => ({
+      const ch = state.channels[idx];
+      const defPhys = getDefaultPhysRange(ch.attrKey);
+      const rawFrom = parseFloat(document.getElementById('drawerPhysFrom')?.value);
+      const rawTo = parseFloat(document.getElementById('drawerPhysTo')?.value);
+
+      ch.physFrom = Number.isFinite(rawFrom) ? rawFrom : defPhys.physFrom;
+      ch.physTo = Number.isFinite(rawTo) ? rawTo : defPhys.physTo;
+      ch.ranges = state.tempRanges.map((r) => ({
         name: (r.name || 'Function').trim(),
         from: Math.max(0, Math.min(255, parseInt(r.from, 10) || 0)),
         to: Math.max(0, Math.min(255, parseInt(r.to, 10) || 0)),
       }));
       closeRangeDrawer();
       renderEditor();
-      showToast(`ChannelSet CH ${pad2(idx + 1)} disimpan`, 'success');
+      showToast(`Pengaturan CH ${pad2(idx + 1)} (${formatPhysLabel(ch)}) disimpan`, 'success');
     }
 
     /* =====================================================================
@@ -2596,8 +2742,13 @@
         const fineAttr = fineNum ? ` fine="${fineNum}"` : '';
         const defVal = isValidDmx(ch.defaultVal) ? Number(ch.defaultVal) : 0;
         const hlPct = isValidDmx(ch.highlightVal) ? ((Number(ch.highlightVal) / 255) * 100).toFixed(2) : '0.00';
+        const defPhys = getDefaultPhysRange(meta.key);
+        const pf = Number.isFinite(Number(ch.physFrom)) ? Number(ch.physFrom) : defPhys.physFrom;
+        const pt = Number.isFinite(Number(ch.physTo)) ? Number(ch.physTo) : defPhys.physTo;
+        const fnFrom = (meta.key === 'pan' || meta.key === 'tilt') ? Math.min(pf, pt) : 0;
+        const fnTo = (meta.key === 'pan' || meta.key === 'tilt') ? Math.max(pf, pt) : 100;
         const hlAttr = incPhys ? ` highlight_value="${hlPct}"` : '';
-        const physAttr = incPhys ? ` physfrom="0" physto="1"` : '';
+        const physAttr = incPhys ? ` physfrom="${pf}" physto="${pt}"` : '';
 
         const sets = incSets && ch.ranges.length > 0
           ? ch.ranges.map((r, rIdx) => `<ChannelSet index="${rIdx}" name="${escXml(r.name)}" from_dmx="${r.from}" to_dmx="${r.to}" />`)
@@ -2607,12 +2758,12 @@
           const setsBlock = sets.length > 0 ? '\n' + sets.map((s) => `            ${s}`).join('\n') + '\n          ' : '';
           blocks.push(
 `        <ChannelType index="${ctIndex}" attribute="${meta.ma2Id}" feature="${meta.feature}" preset="${meta.preset}" coarse="${coarseNum}"${fineAttr} default="${defVal}"${hlAttr}>
-          <ChannelFunction index="0" from="0" to="100" min_dmx_24="0" max_dmx_24="16777215"${physAttr} subattribute="${meta.ma2Id}" attribute="${meta.ma2Id}" feature="${meta.feature}" preset="${meta.preset}">${setsBlock}</ChannelFunction>
+          <ChannelFunction index="0" from="${fnFrom}" to="${fnTo}" min_dmx_24="0" max_dmx_24="16777215"${physAttr} subattribute="${meta.ma2Id}" attribute="${meta.ma2Id}" feature="${meta.feature}" preset="${meta.preset}">${setsBlock}</ChannelFunction>
         </ChannelType>`
           );
         } else {
           blocks.push(
-            `<ChannelType index="${ctIndex}" attribute="${meta.ma2Id}" feature="${meta.feature}" preset="${meta.preset}" coarse="${coarseNum}"${fineAttr} default="${defVal}"${hlAttr}><ChannelFunction index="0" from="0" to="100" min_dmx_24="0" max_dmx_24="16777215"${physAttr} subattribute="${meta.ma2Id}" attribute="${meta.ma2Id}" feature="${meta.feature}" preset="${meta.preset}">${sets.join('')}</ChannelFunction></ChannelType>`
+            `<ChannelType index="${ctIndex}" attribute="${meta.ma2Id}" feature="${meta.feature}" preset="${meta.preset}" coarse="${coarseNum}"${fineAttr} default="${defVal}"${hlAttr}><ChannelFunction index="0" from="${fnFrom}" to="${fnTo}" min_dmx_24="0" max_dmx_24="16777215"${physAttr} subattribute="${meta.ma2Id}" attribute="${meta.ma2Id}" feature="${meta.feature}" preset="${meta.preset}">${sets.join('')}</ChannelFunction></ChannelType>`
           );
         }
         ctIndex++;
@@ -2722,6 +2873,7 @@ ${blocks.join('\n')}
               <span class="font-mono text-[11px] text-ma-muted">CH ${pad2(idx + 1)}</span>
               <span class="text-ma-text truncate">${meta.label}</span>
               ${ch.is16Bit && ch.fineCh ? `<span class="font-mono text-[10px] text-[#38BDF8] bg-[#0F293A] px-1.5 py-0.5 rounded">Fine:${pad2(ch.fineCh)}</span>` : ''}
+              ${hasCustomPhysDisplay(ch, meta.key) ? `<span class="font-mono text-[10px] text-ma-yellow bg-[#3B2F0B]/70 px-1.5 py-0.5 rounded">${formatPhysLabel(ch)}</span>` : ''}
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <span class="px-1.5 py-0.5 rounded font-mono text-[10px] font-semibold" style="background-color:${cat.bg};color:${cat.text};">${meta.ma2Id}</span>
@@ -2924,6 +3076,19 @@ ${blocks.join('\n')}
           const fine = node.getAttribute('fine');
           const defVal = parseInt(node.getAttribute('default'), 10);
           const hlPct = parseFloat(node.getAttribute('highlight_value'));
+          const cf = node.querySelector('ChannelFunction');
+          const rawPf = cf ? parseFloat(cf.getAttribute('physfrom')) : NaN;
+          const rawPt = cf ? parseFloat(cf.getAttribute('physto')) : NaN;
+          const rawFnFrom = cf ? parseFloat(cf.getAttribute('from')) : NaN;
+          const rawFnTo = cf ? parseFloat(cf.getAttribute('to')) : NaN;
+          const defPhys = getDefaultPhysRange(match.key);
+          const physFrom = Number.isFinite(rawPf)
+            ? rawPf
+            : ((match.key === 'pan' || match.key === 'tilt') && Number.isFinite(rawFnFrom) ? rawFnFrom : defPhys.physFrom);
+          const physTo = Number.isFinite(rawPt)
+            ? rawPt
+            : ((match.key === 'pan' || match.key === 'tilt') && Number.isFinite(rawFnTo) ? rawFnTo : defPhys.physTo);
+
           const sets = Array.from(node.querySelectorAll('ChannelSet')).map((s) => ({
             name: s.getAttribute('name') || 'Function',
             from: parseInt(s.getAttribute('from_dmx'), 10) || 0,
@@ -2934,6 +3099,8 @@ ${blocks.join('\n')}
             fineCh: fine ? parseInt(fine, 10) : '',
             defaultVal: isNaN(defVal) ? match.def : Math.max(0, Math.min(255, defVal)),
             highlightVal: isNaN(hlPct) ? match.hl : Math.round((Math.max(0, Math.min(100, hlPct)) / 100) * 255),
+            physFrom,
+            physTo,
             ranges: sets,
           });
         });
@@ -3248,6 +3415,9 @@ ${blocks.join('\n')}
             const meta = getAttr(c.attrKey || 'dummy');
             const fineNum = Number(c.fineCh);
             const hasFine = Boolean(c.is16Bit) && Number.isInteger(fineNum) && fineNum >= 1;
+            const defPhys = getDefaultPhysRange(meta.key);
+            const pf = Number.isFinite(Number(c.physFrom)) ? Number(c.physFrom) : defPhys.physFrom;
+            const pt = Number.isFinite(Number(c.physTo)) ? Number(c.physTo) : defPhys.physTo;
 
             return makeChannel(meta.key, {
               manualLabel: c.manualLabel || '',
@@ -3256,6 +3426,8 @@ ${blocks.join('\n')}
               isFinePartner: Boolean(c.isFinePartner || meta.key.endsWith('_fine')),
               defaultVal: isValidDmx(c.defaultVal) ? Number(c.defaultVal) : meta.def,
               highlightVal: isValidDmx(c.highlightVal) ? Number(c.highlightVal) : meta.hl,
+              physFrom: pf,
+              physTo: pt,
               ranges: Array.isArray(c.ranges)
                 ? c.ranges.map((r) => ({
                     name: (r.name || 'Function').trim(),
@@ -3402,6 +3574,7 @@ ${blocks.join('\n')}
                 ${showManualLabel ? `<span class="text-[10px] text-ma-muted truncate">("${escXml(ch.manualLabel)}")</span>` : ''}
                 ${ch.is16Bit && ch.fineCh ? `<span class="px-1.5 py-0.5 rounded bg-[#0F293A] border border-[#38BDF8]/30 font-mono text-[10px] text-[#38BDF8] shrink-0">16-bit → CH ${pad2(ch.fineCh)}</span>` : ''}
                 ${!ch.is16Bit && ch.isFinePartner ? `<span class="px-1.5 py-0.5 rounded bg-ma-elevated border border-ma-border font-mono text-[10px] text-ma-muted shrink-0">Fine 16b</span>` : ''}
+                ${hasCustomPhysDisplay(ch, meta.key) ? `<span class="px-1.5 py-0.5 rounded bg-[#3B2F0B]/70 border border-ma-yellow/35 font-mono text-[10px] text-ma-yellow shrink-0">${formatPhysLabel(ch)}</span>` : ''}
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 <span class="font-mono text-[10px] text-ma-muted hidden sm:inline">Def:${ch.defaultVal}</span>
@@ -3426,15 +3599,20 @@ ${blocks.join('\n')}
       state.fixtureName = aiCurrentScanData.fixtureName || 'Scanned Fixture';
       state.shortName = (aiCurrentScanData.shortName || 'SCAN1').toUpperCase().slice(0, 12);
       state.manufacturer = aiCurrentScanData.manufacturer || 'Generic';
-      state.channels = aiCurrentScanData.channels.map((c) => makeChannel(c.attrKey, {
-        manualLabel: c.manualLabel || '',
-        is16Bit: Boolean(c.is16Bit && c.fineCh),
-        fineCh: (c.is16Bit && c.fineCh) ? Number(c.fineCh) : '',
-        isFinePartner: Boolean(c.isFinePartner),
-        defaultVal: isValidDmx(c.defaultVal) ? Number(c.defaultVal) : getAttr(c.attrKey).def,
-        highlightVal: isValidDmx(c.highlightVal) ? Number(c.highlightVal) : getAttr(c.attrKey).hl,
-        ranges: Array.isArray(c.ranges) ? c.ranges.map((r) => ({ ...r })) : [],
-      }));
+      state.channels = aiCurrentScanData.channels.map((c) => {
+        const defPhys = getDefaultPhysRange(c.attrKey);
+        return makeChannel(c.attrKey, {
+          manualLabel: c.manualLabel || '',
+          is16Bit: Boolean(c.is16Bit && c.fineCh),
+          fineCh: (c.is16Bit && c.fineCh) ? Number(c.fineCh) : '',
+          isFinePartner: Boolean(c.isFinePartner),
+          defaultVal: isValidDmx(c.defaultVal) ? Number(c.defaultVal) : getAttr(c.attrKey).def,
+          highlightVal: isValidDmx(c.highlightVal) ? Number(c.highlightVal) : getAttr(c.attrKey).hl,
+          physFrom: Number.isFinite(Number(c.physFrom)) ? Number(c.physFrom) : defPhys.physFrom,
+          physTo: Number.isFinite(Number(c.physTo)) ? Number(c.physTo) : defPhys.physTo,
+          ranges: Array.isArray(c.ranges) ? c.ranges.map((r) => ({ ...r })) : [],
+        });
+      });
       state.setupChannelCount = state.channels.length;
       state.generator.modeName = aiCurrentScanData.modeName || `${state.channels.length}Ch AI Scan`;
       state.generator.customFilename = '';

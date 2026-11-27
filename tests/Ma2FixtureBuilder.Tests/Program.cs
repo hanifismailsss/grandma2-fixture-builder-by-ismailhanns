@@ -117,6 +117,8 @@ static Task TestGeminiRequestPayloadAsync()
     Assert(chProps.TryGetProperty("is16Bit", out _), "Missing is16Bit in schema");
     Assert(chProps.TryGetProperty("fineCh", out _), "Missing fineCh in schema");
     Assert(chProps.TryGetProperty("defaultVal", out _), "Missing defaultVal in schema");
+    Assert(chProps.TryGetProperty("physFrom", out _), "Missing physFrom in schema");
+    Assert(chProps.TryGetProperty("physTo", out _), "Missing physTo in schema");
     Assert(chProps.TryGetProperty("ranges", out _), "Missing ranges in schema");
 
     var userPrompt = root.GetProperty("contents")[0].GetProperty("parts")[0].GetProperty("text").GetString();
@@ -138,11 +140,11 @@ static async Task TestGeminiScanAnd16BitReconciliationAsync()
       "modeName": "16Ch Standard",
       "confidence": 97,
       "channels": [
-        { "channelNumber": 1, "manualLabel": "Pan", "attrKey": "pan", "is16Bit": true, "fineCh": 2, "defaultVal": 128, "highlightVal": 128, "ranges": [] },
-        { "channelNumber": 2, "manualLabel": "Pan Fine", "attrKey": "pan_fine", "is16Bit": false, "fineCh": 0, "defaultVal": 0, "highlightVal": 0, "ranges": [] },
-        { "channelNumber": 3, "manualLabel": "Tilt", "attrKey": "tilt", "is16Bit": false, "fineCh": 0, "defaultVal": 128, "highlightVal": 128, "ranges": [] },
-        { "channelNumber": 4, "manualLabel": "Tilt Fine", "attrKey": "tilt_fine", "is16Bit": false, "fineCh": 0, "defaultVal": 0, "highlightVal": 0, "ranges": [] },
-        { "channelNumber": 5, "manualLabel": "Shutter / Strobe", "attrKey": "strobe", "is16Bit": false, "fineCh": 0, "defaultVal": 0, "highlightVal": 0, "ranges": [
+        { "channelNumber": 1, "manualLabel": "Pan", "attrKey": "pan", "is16Bit": true, "fineCh": 2, "defaultVal": 128, "highlightVal": 128, "physFrom": -315, "physTo": 315, "ranges": [] },
+        { "channelNumber": 2, "manualLabel": "Pan Fine", "attrKey": "pan_fine", "is16Bit": false, "fineCh": 0, "defaultVal": 0, "highlightVal": 0, "physFrom": 0, "physTo": 1, "ranges": [] },
+        { "channelNumber": 3, "manualLabel": "Tilt", "attrKey": "tilt", "is16Bit": false, "fineCh": 0, "defaultVal": 128, "highlightVal": 128, "physFrom": 0, "physTo": 250, "ranges": [] },
+        { "channelNumber": 4, "manualLabel": "Tilt Fine", "attrKey": "tilt_fine", "is16Bit": false, "fineCh": 0, "defaultVal": 0, "highlightVal": 0, "physFrom": 0, "physTo": 1, "ranges": [] },
+        { "channelNumber": 5, "manualLabel": "Shutter / Strobe", "attrKey": "strobe", "is16Bit": false, "fineCh": 0, "defaultVal": 0, "highlightVal": 0, "physFrom": 0, "physTo": 1, "ranges": [
           { "name": "Strobe Slow-Fast", "from": 10, "to": 255 },
           { "name": "Open", "from": 0, "to": 9 }
         ]},
@@ -191,16 +193,19 @@ static async Task TestGeminiScanAnd16BitReconciliationAsync()
     Assert(result.ShortName == "SHRP230", $"ShortName sanitization failed: {result.ShortName}");
     Assert(result.Channels.Count == 7, "Expected 7 channels");
 
-    // CH1 Pan 16-bit -> CH2
+    // CH1 Pan 16-bit -> CH2 + physical degrees (-315..315)
     Assert(result.Channels[0].Is16Bit && result.Channels[0].FineCh == 2, "Pan 16-bit link failed");
+    Assert(result.Channels[0].PhysFrom == -315 && result.Channels[0].PhysTo == 315, "Pan physFrom/physTo failed");
     Assert(result.Channels[1].IsFinePartner && result.Channels[1].AttrKey == "pan_fine", "Pan Fine partner flag failed");
 
-    // CH3 Tilt should be auto-linked to CH4 Tilt Fine
+    // CH3 Tilt should be auto-linked to CH4 Tilt Fine and center 0..250 -> -125..125
     Assert(result.Channels[2].Is16Bit && result.Channels[2].FineCh == 4, "Auto-linking Tilt -> Tilt Fine failed");
+    Assert(result.Channels[2].PhysFrom == -125 && result.Channels[2].PhysTo == 125, $"Tilt centering failed: {result.Channels[2].PhysFrom}..{result.Channels[2].PhysTo}");
     Assert(result.Channels[3].IsFinePartner && result.Channels[3].AttrKey == "tilt_fine", "Tilt Fine partner flag failed");
 
-    // CH5 Strobe ranges sorted 0-9 Open, 10-255 Strobe Slow-Fast
+    // CH5 Strobe ranges sorted 0-9 Open, 10-255 Strobe Slow-Fast + default phys 0..1
     Assert(result.Channels[4].AttrKey == "strobe", "Strobe attrKey mismatch");
+    Assert(result.Channels[4].PhysFrom == 0 && result.Channels[4].PhysTo == 1, "Strobe default phys range mismatch");
     Assert(result.Channels[4].Ranges.Count == 2, "Expected 2 strobe ranges");
     Assert(result.Channels[4].Ranges[0].Name == "Open" && result.Channels[4].Ranges[0].From == 0 && result.Channels[4].Ranges[0].To == 9, "First strobe range mismatch");
     Assert(result.Channels[4].Ranges[1].From == 10 && result.Channels[4].Ranges[1].To == 255, "Second strobe range mismatch");
@@ -343,6 +348,7 @@ static Task TestVercelArtifactsAndParityAsync()
     Assert(healthMjs.Contains("export async function GET("), "api/health.mjs missing GET handler");
     Assert(scanMjs.Contains("export async function POST("), "api/scan-manual.mjs missing POST handler");
     Assert(scannerMjs.Contains("gemini-2.5-flash"), "lib/geminiScanner.mjs missing gemini-2.5-flash");
+    Assert(scannerMjs.Contains("physFrom") && scannerMjs.Contains("physTo"), "lib/geminiScanner.mjs missing physFrom/physTo");
 
     return Task.CompletedTask;
 }

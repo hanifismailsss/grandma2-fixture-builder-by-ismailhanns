@@ -39,6 +39,12 @@ internal sealed class ScannedChannelDto
     [JsonPropertyName("highlightVal")]
     public int HighlightVal { get; set; }
 
+    [JsonPropertyName("physFrom")]
+    public double PhysFrom { get; set; }
+
+    [JsonPropertyName("physTo")]
+    public double PhysTo { get; set; } = 1;
+
     [JsonPropertyName("ranges")]
     public List<ChannelRangeDto> Ranges { get; set; } = [];
 }
@@ -204,7 +210,11 @@ internal sealed class GeminiScannerService
                - Merge multi-line sub-rows that belong to the same channelNumber!
                - Ensure "from" <= "to" in 0..255 with no overlaps.
                - For pure continuous 0-255 linear channels with no sub-ranges (like Pan, Tilt, Fine, or simple 0-100% Dimmer), use [].
-            7. "confidence": Integer 0-100 indicating how legible and certain the extraction is.
+            7. "physFrom" & "physTo" (grandMA2 ChannelFunction physical range):
+               - For "pan": extract total rotation angle if printed in manual and center symmetrically around 0° (e.g., 540° -> physFrom: -270, physTo: 270; 630° -> -315..315; 360° -> -180..180). Default if unspecified: -270 and 270.
+               - For "tilt": extract total tilt angle if printed and center symmetrically around 0° (e.g., 270° -> physFrom: -135, physTo: 135; 250° -> -125..125; 180° -> -90..90). Default if unspecified: -135 and 135.
+               - For all other attributes: use physFrom: 0, physTo: 1.
+            8. "confidence": Integer 0-100 indicating how legible and certain the extraction is.
             """;
 
         var userText = new StringBuilder();
@@ -273,6 +283,8 @@ internal sealed class GeminiScannerService
                                     ["fineCh"] = new { type = "INTEGER" },
                                     ["defaultVal"] = new { type = "INTEGER" },
                                     ["highlightVal"] = new { type = "INTEGER" },
+                                    ["physFrom"] = new { type = "NUMBER" },
+                                    ["physTo"] = new { type = "NUMBER" },
                                     ["ranges"] = new
                                     {
                                         type = "ARRAY",
@@ -298,6 +310,8 @@ internal sealed class GeminiScannerService
                                     "fineCh",
                                     "defaultVal",
                                     "highlightVal",
+                                    "physFrom",
+                                    "physTo",
                                     "ranges",
                                 },
                             },
@@ -435,6 +449,7 @@ internal sealed class GeminiScannerService
             }
 
             var normalizedRanges = NormalizeRanges(src.Ranges, chNum, warnings);
+            var (physFrom, physTo) = NormalizePhysRange(attr.Key, src.PhysFrom, src.PhysTo);
 
             channels.Add(new ScannedChannelDto
             {
@@ -447,6 +462,8 @@ internal sealed class GeminiScannerService
                 IsFinePartner = attr.Key.EndsWith("_fine", StringComparison.OrdinalIgnoreCase),
                 DefaultVal = Math.Clamp(defVal, 0, 255),
                 HighlightVal = Math.Clamp(hlVal, 0, 255),
+                PhysFrom = physFrom,
+                PhysTo = physTo,
                 Ranges = normalizedRanges,
             });
         }
@@ -557,6 +574,40 @@ internal sealed class GeminiScannerService
                 coarseCandidate.FineCh = fineCh.ChannelNumber;
             }
         }
+    }
+
+    private static (double PhysFrom, double PhysTo) NormalizePhysRange(string attrKey, double? rawFrom, double? rawTo)
+    {
+        (double defFrom, double defTo) = attrKey switch
+        {
+            "pan" => (-270d, 270d),
+            "tilt" => (-135d, 135d),
+            _ => (0d, 1d),
+        };
+
+        bool validFrom = rawFrom.HasValue && double.IsFinite(rawFrom.Value);
+        bool validTo = rawTo.HasValue && double.IsFinite(rawTo.Value);
+        if (!validFrom || !validTo)
+            return (defFrom, defTo);
+
+        double f = rawFrom!.Value;
+        double t = rawTo!.Value;
+
+        if (attrKey is "pan" or "tilt")
+        {
+            if (Math.Abs(f - t) < 0.0001 || (f == 0d && t == 1d))
+                return (defFrom, defTo);
+
+            if (f == 0d && t > 1d && t <= 720d)
+                return (-t / 2d, t / 2d);
+
+            return (f, t);
+        }
+
+        if (Math.Abs(f - t) < 0.0001)
+            return (defFrom, defTo);
+
+        return (f, t);
     }
 
     private static List<ChannelRangeDto> NormalizeRanges(
@@ -697,6 +748,8 @@ internal sealed class RawGeminiChannel
     public int? FineCh { get; set; }
     public int? DefaultVal { get; set; }
     public int? HighlightVal { get; set; }
+    public double? PhysFrom { get; set; }
+    public double? PhysTo { get; set; }
     public List<RawGeminiRange>? Ranges { get; set; }
 }
 
