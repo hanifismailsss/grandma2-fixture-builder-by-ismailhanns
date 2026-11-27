@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "mkdir -p public && cp grandma2-fixture-builder.html public/index.html && cp grandma2-fixture-builder.html public/grandma2-fixture-builder.html",
+  "outputDirectory": "public",
+  "functions": {
+    "api/scan-manual.mjs": {
+      "maxDuration": 60
+    }
+  }
+}

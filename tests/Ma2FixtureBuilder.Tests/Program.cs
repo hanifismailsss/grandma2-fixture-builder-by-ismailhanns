@@ -13,6 +13,7 @@ var tests = new List<(string Name, Func<Task> Run)>
     ("GeminiScannerService ignores thought parts and normalizes 16-bit Coarse/Fine & ChannelSets", TestGeminiScanAnd16BitReconciliationAsync),
     ("GeminiScannerService handles error status codes cleanly", TestGeminiErrorHandlingAsync),
     ("ScanRequestParser parses multipart/form-data and JSON base64 data URLs", TestScanRequestParserAsync),
+    ("Vercel config & .mjs endpoints match ATTRIBUTE_LIBRARY and schema", TestVercelArtifactsAndParityAsync),
 };
 
 int passed = 0;
@@ -296,6 +297,54 @@ static async Task TestScanRequestParserAsync()
         rejected = true;
     }
     Assert(rejected, "Non-image MIME should be rejected");
+}
+
+static Task TestVercelArtifactsAndParityAsync()
+{
+    var rootDir = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
+
+    // 1. Validate vercel.json
+    var vercelJsonPath = Path.Combine(rootDir, "vercel.json");
+    Assert(File.Exists(vercelJsonPath), "vercel.json missing");
+    using var vercelDoc = JsonDocument.Parse(File.ReadAllText(vercelJsonPath));
+    var vRoot = vercelDoc.RootElement;
+    Assert(vRoot.GetProperty("outputDirectory").GetString() == "public", "vercel.json outputDirectory must be public");
+    Assert(vRoot.GetProperty("buildCommand").GetString()!.Contains("grandma2-fixture-builder.html"), "vercel.json buildCommand must copy HTML");
+    Assert(vRoot.GetProperty("functions").GetProperty("api/scan-manual.mjs").GetProperty("maxDuration").GetInt32() == 60, "vercel.json maxDuration mismatch");
+
+    // 2. Parity between lib/attributeLibrary.mjs and AttributeLibrary.All
+    var mjsLibPath = Path.Combine(rootDir, "lib", "attributeLibrary.mjs");
+    Assert(File.Exists(mjsLibPath), "lib/attributeLibrary.mjs missing");
+    var mjsText = File.ReadAllText(mjsLibPath);
+    var blockMatch = Regex.Match(mjsText, @"export const ATTRIBUTE_LIBRARY = \[(?<body>[\s\S]*?)\];");
+    Assert(blockMatch.Success, "Could not locate ATTRIBUTE_LIBRARY in lib/attributeLibrary.mjs");
+
+    var entryRegex = new Regex(
+        @"\{\s*key:\s*'(?<key>[^']+)',\s*label:\s*'(?<label>[^']+)',\s*ma2Id:\s*'(?<ma2Id>[^']+)',\s*feature:\s*'(?<feature>[^']+)',\s*preset:\s*'(?<preset>[^']+)',\s*category:\s*'(?<cat>[^']+)',\s*def:\s*(?<def>\d+),\s*hl:\s*(?<hl>\d+)\s*\}",
+        RegexOptions.Multiline);
+    var matches = entryRegex.Matches(blockMatch.Groups["body"].Value);
+    Assert(matches.Count == AttributeLibrary.All.Count,
+        $"MJS count mismatch: {matches.Count} vs C# {AttributeLibrary.All.Count}");
+
+    for (int i = 0; i < matches.Count; i++)
+    {
+        var m = matches[i];
+        var cs = AttributeLibrary.All[i];
+        Assert(m.Groups["key"].Value == cs.Key, $"MJS key mismatch at {i}");
+        Assert(m.Groups["ma2Id"].Value == cs.Ma2Id, $"MJS ma2Id mismatch at {cs.Key}");
+        Assert(int.Parse(m.Groups["def"].Value) == cs.DefaultVal, $"MJS def mismatch at {cs.Key}");
+        Assert(int.Parse(m.Groups["hl"].Value) == cs.HighlightVal, $"MJS hl mismatch at {cs.Key}");
+    }
+
+    // 3. Verify Vercel endpoint exports
+    var healthMjs = File.ReadAllText(Path.Combine(rootDir, "api", "health.mjs"));
+    var scanMjs = File.ReadAllText(Path.Combine(rootDir, "api", "scan-manual.mjs"));
+    var scannerMjs = File.ReadAllText(Path.Combine(rootDir, "lib", "geminiScanner.mjs"));
+    Assert(healthMjs.Contains("export async function GET("), "api/health.mjs missing GET handler");
+    Assert(scanMjs.Contains("export async function POST("), "api/scan-manual.mjs missing POST handler");
+    Assert(scannerMjs.Contains("gemini-2.5-flash"), "lib/geminiScanner.mjs missing gemini-2.5-flash");
+
+    return Task.CompletedTask;
 }
 
 internal sealed class StubHttpMessageHandler : HttpMessageHandler

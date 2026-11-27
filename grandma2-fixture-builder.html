@@ -3754,7 +3754,7 @@ ${blocks.join('\n')}
           hintEl.innerHTML = `<span class="font-semibold">● Backend Siap:</span> Terhubung ke <span class="font-mono">/api/scan-manual</span> (${escXml(info.model || 'gemini-2.5-flash')}).`;
         } else {
           hintEl.className = 'px-3 py-2 rounded-lg border border-ma-yellow/40 bg-[#3B2F0B]/50 text-[11px] text-ma-yellow leading-relaxed';
-          hintEl.innerHTML = `<span class="font-semibold">! API Key Belum Diisi:</span> Salin <span class="font-mono">.env.example</span> menjadi <span class="font-mono">.env</span> dan isi <span class="font-mono">GEMINI_API_KEY</span> untuk memindai foto manual nyata.`;
+          hintEl.innerHTML = `<span class="font-semibold">! API Key Belum Diisi:</span> Isi <span class="font-mono">GEMINI_API_KEY</span> di Environment Variables hosting (Vercel/Render) atau di file <span class="font-mono">.env</span> lokal.`;
         }
         hintEl.classList.remove('hidden');
       } catch {
@@ -3828,6 +3828,44 @@ ${blocks.join('\n')}
       await processAiManualFile(file);
     }
 
+    async function optimizeImageForUpload(file, previewDataUrl) {
+      // Vercel Serverless Functions membatasi payload request <= 4.5 MB.
+      // Jika foto kamera besar (> 3 MB), perkecil ke max 2000px JPEG berkualitas tinggi.
+      if (!previewDataUrl || file.size <= 3 * 1024 * 1024) {
+        return { blob: file, name: file.name };
+      }
+
+      try {
+        const img = await new Promise((resolve, reject) => {
+          const el = new Image();
+          el.onload = () => resolve(el);
+          el.onerror = reject;
+          el.src = previewDataUrl;
+        });
+
+        const maxDim = 2000;
+        const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+        const targetW = Math.max(1, Math.round(img.width * scale));
+        const targetH = Math.max(1, Math.round(img.height * scale));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, targetW, targetH);
+
+        const compressedBlob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.88));
+        if (compressedBlob && compressedBlob.size > 0 && compressedBlob.size < file.size) {
+          const jpegName = (file.name || 'manual').replace(/\.[^.]+$/, '') + '.jpg';
+          return { blob: compressedBlob, name: jpegName };
+        }
+      } catch {
+        // Fallback ke file asli jika browser tidak bisa memproses canvas (mis. HEIC)
+      }
+
+      return { blob: file, name: file.name };
+    }
+
     async function processAiManualFile(file) {
       const allowedExt = /\.(jpe?g|png|webp|gif|heic|heif)$/i;
       if (!file.type.startsWith('image/') && !allowedExt.test(file.name)) {
@@ -3868,8 +3906,9 @@ ${blocks.join('\n')}
       setAiModalState('scanning');
 
       try {
+        const uploadTarget = await optimizeImageForUpload(file, previewUrl);
         const formData = new FormData();
-        formData.append('image', file);
+        formData.append('image', uploadTarget.blob, uploadTarget.name);
         const hintVal = (document.getElementById('aiScanHintInput')?.value || '').trim();
         if (hintVal) {
           formData.append('hint', hintVal);

@@ -2,6 +2,7 @@
 .vs/
 bin/
 obj/
+public/
 tests/
 *.user
 grandma2_fixture_builder_ui_design_prototype.html
