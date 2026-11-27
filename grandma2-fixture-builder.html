@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>grandMA2 XML Fixture Builder — UI Design &amp; Figma Prototype</title>
+  <title>grandMA2 XML Fixture Builder</title>
 
   <!-- Google Fonts: Inter (UI) & JetBrains Mono (DMX, Channel Index, Attribute ID, XML) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -72,13 +72,6 @@
     /* Radial glow kuning tipis khas konsol MA di Start Screen */
     .ma-hero-glow {
       background: radial-gradient(760px 440px at 50% 0%, rgba(245, 184, 0, 0.08) 0%, rgba(245, 184, 0, 0.025) 48%, rgba(11, 13, 16, 0) 76%);
-    }
-
-    /* Kanvas Dot-Grid khas Figma */
-    .figma-dot-grid {
-      background-color: #0B0D10;
-      background-image: radial-gradient(#242C3A 1.15px, transparent 1.15px);
-      background-size: 20px 20px;
     }
 
     /* Elevasi kartu bergaya perangkat keras konsol */
@@ -192,90 +185,6 @@
 </head>
 <body class="min-h-screen flex flex-col bg-ma-canvas text-ma-text selection:bg-ma-yellow selection:text-ma-canvas">
 
-  <!-- =====================================================================
-       TOP FIGMA NAVIGATION BAR (Hideable untuk screenshot / html.to.design)
-       ===================================================================== -->
-  <header id="figmaNavBar" class="sticky top-0 z-50 bg-[#0F131A]/95 backdrop-blur-md border-b border-ma-border px-3 sm:px-5 py-2 transition-all">
-    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
-      <!-- Kiri: Identitas Prototype -->
-      <div class="flex items-center gap-2 shrink-0">
-        <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-ma-elevated border border-ma-border text-ma-yellow">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-            <circle cx="17.5" cy="17.5" r="3.5"></circle>
-          </svg>
-        </span>
-        <span class="text-xs font-semibold tracking-wide text-ma-text hidden xl:inline">Figma Prototype</span>
-        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#3B2F0B] border border-ma-yellow/30 text-ma-yellow hidden 2xl:inline">10 Kategori • 84 Attr</span>
-      </div>
-
-      <!-- Tengah: Tab Navigasi Cepat -->
-      <nav class="flex items-center gap-1 bg-ma-canvas p-1 rounded-lg border border-ma-border overflow-x-auto max-w-full" aria-label="Navigasi Layar Figma">
-        <button type="button" data-nav="start" onclick="navigateTo('start')" class="figma-tab-btn px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-all">
-          01 Start
-        </button>
-        <button type="button" data-nav="setup" onclick="navigateTo('setup')" class="figma-tab-btn px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-all">
-          02 Setup
-        </button>
-        <button type="button" data-nav="editor" onclick="navigateTo('editor')" class="figma-tab-btn px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-all">
-          03 Table Editor
-        </button>
-        <button type="button" data-nav="generator" onclick="navigateTo('generator')" class="figma-tab-btn px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-all">
-          04 Generator XML MA2
-        </button>
-        <button type="button" data-nav="download" onclick="navigateTo('download')" class="figma-tab-btn px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-all">
-          05 Download
-        </button>
-        <div class="w-px h-4 bg-ma-border mx-0.5 shrink-0"></div>
-        <button type="button" data-nav="overview" onclick="navigateTo('overview')" class="figma-tab-btn px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-all inline-flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="3" width="7" height="9" rx="1"></rect>
-            <rect x="14" y="3" width="7" height="5" rx="1"></rect>
-            <rect x="14" y="12" width="7" height="9" rx="1"></rect>
-            <rect x="3" y="16" width="7" height="5" rx="1"></rect>
-          </svg>
-          <span>Figma Artboard Overview</span>
-        </button>
-        <button type="button" data-nav="allframes" onclick="navigateTo('allframes')" class="figma-tab-btn px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-all inline-flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="2" y="4" width="5" height="16" rx="1"></rect>
-            <rect x="9.5" y="4" width="5" height="16" rx="1"></rect>
-            <rect x="17" y="4" width="5" height="16" rx="1"></rect>
-          </svg>
-          <span>Semua Halaman (Full)</span>
-        </button>
-      </nav>
-
-      <!-- Kanan: Export HTML 5 Halaman Full untuk Figma + Sembunyikan Bar -->
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button type="button" onclick="downloadFigmaFullHtml()" title="Unduh 1 file HTML berisi seluruh 5 halaman penuh (1440px) agar langsung masuk semua ke Figma" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#0F293A] hover:bg-[#38BDF8] text-[#38BDF8] hover:text-ma-canvas border border-[#38BDF8]/40 transition-colors">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="7 10 12 15 17 10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
-          </svg>
-          <span>Export HTML Figma (5 Halaman)</span>
-        </button>
-
-        <button type="button" onclick="toggleFigmaBar(false)" title="Sembunyikan bar untuk screenshot bersih" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium text-ma-muted hover:text-ma-text hover:bg-ma-elevated border border-transparent hover:border-ma-border transition-colors">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-          <span class="hidden sm:inline">Sembunyikan Bar</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Floating Restore Pill Saat Top Bar Disembunyikan -->
-  <button type="button" id="restoreFigmaBarBtn" onclick="toggleFigmaBar(true)" class="hidden fixed bottom-4 right-4 z-50 px-3 py-1.5 rounded-full bg-ma-surface/95 backdrop-blur border border-ma-border text-[11px] font-medium text-ma-muted hover:text-ma-yellow hover:border-ma-yellow/60 shadow-2xl transition-all items-center gap-1.5">
-    <span class="w-2 h-2 rounded-full bg-ma-yellow"></span>
-    <span>Tampilkan Figma Bar</span>
-  </button>
-
   <!-- Input File Tersembunyi untuk Import .XML / .JSON -->
   <input id="importFileInput" type="file" accept=".xml,.json" class="hidden" onchange="handleFileImport(event)" />
 
@@ -311,23 +220,6 @@
        MAIN VIEWS CONTAINER
        ===================================================================== -->
   <main class="flex-1 flex flex-col">
-
-    <!-- Banner Mode Semua Halaman (Full) -->
-    <div id="allFramesBanner" class="hidden bg-[#0F293A]/90 border-b border-[#38BDF8]/30 px-4 sm:px-8 py-3">
-      <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
-        <div class="text-xs text-ma-text">
-          <span class="font-mono font-semibold text-[#38BDF8]">MODE SEMUA HALAMAN (FULL 1440PX):</span>
-          Seluruh 5 halaman ditampilkan penuh secara berurutan. Klik tombol di kanan untuk mengunduh file HTML siap impor ke Figma.
-        </div>
-        <button type="button" onclick="downloadFigmaFullHtml()" class="px-3.5 py-1.5 rounded-lg bg-[#38BDF8] hover:bg-[#7DD3FC] text-ma-canvas text-xs font-bold transition-colors shrink-0">
-          ↓ Download File HTML (5 Halaman Full untuk Figma)
-        </button>
-      </div>
-    </div>
-
-    <div class="figma-frame-divider hidden bg-[#090B0E] border-y border-ma-border px-6 py-2 text-xs font-mono text-[#38BDF8]">
-      ARTBOARD 01 — 01_Start_Screen (1440×900)
-    </div>
 
     <!-- ===================================================================
          SCREEN 01: 01_Start_Screen
@@ -426,10 +318,6 @@
         </div>
       </div>
     </section>
-
-    <div class="figma-frame-divider hidden bg-[#090B0E] border-y border-ma-border px-6 py-2 text-xs font-mono text-[#38BDF8]">
-      ARTBOARD 02 — 02_Setup_Fixture (1440×900)
-    </div>
 
     <!-- ===================================================================
          SCREEN 02: 02_Setup_Fixture (Card 560px)
@@ -555,10 +443,6 @@
         </div>
       </div>
     </section>
-
-    <div class="figma-frame-divider hidden bg-[#090B0E] border-y border-ma-border px-6 py-2 text-xs font-mono text-[#38BDF8]">
-      ARTBOARD 03 — 03_Channel_Table_Editor (1440×900)
-    </div>
 
     <!-- ===================================================================
          SCREEN 03: 03_Channel_Table_Editor
@@ -754,10 +638,6 @@
       </footer>
     </section>
 
-    <div class="figma-frame-divider hidden bg-[#090B0E] border-y border-ma-border px-6 py-2 text-xs font-mono text-[#38BDF8]">
-      ARTBOARD 04 — 04_XML_Generator_Export (1440×900)
-    </div>
-
     <!-- ===================================================================
          SCREEN 04: 04_XML_Generator_Export
          =================================================================== -->
@@ -942,10 +822,6 @@
       </div>
     </section>
 
-    <div class="figma-frame-divider hidden bg-[#090B0E] border-y border-ma-border px-6 py-2 text-xs font-mono text-[#38BDF8]">
-      ARTBOARD 05 — 05_Download_Menu (1440×900)
-    </div>
-
     <!-- ===================================================================
          SCREEN 05: 05_Download_Menu
          =================================================================== -->
@@ -1070,102 +946,6 @@
           <button type="button" onclick="startNewFixture()" class="h-10 px-5 rounded-lg bg-transparent hover:bg-ma-surface border border-ma-border hover:border-ma-yellow/60 text-xs sm:text-sm font-medium text-ma-muted hover:text-ma-yellow transition-colors">
             Buat Fixture Baru
           </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         SCREEN 06: Figma Artboard Overview
-         =================================================================== -->
-    <section id="view-overview" class="view-section hidden flex-1 figma-dot-grid px-4 sm:px-8 py-8 overflow-x-hidden">
-      <div class="max-w-[1440px] mx-auto space-y-6">
-
-        <!-- Canvas Header & Zoom Controls -->
-        <div class="flex flex-wrap items-center justify-between gap-4 bg-ma-surface/95 backdrop-blur border border-ma-border rounded-xl p-4 sm:p-5">
-          <div>
-            <div class="flex flex-wrap items-center gap-2 mb-1">
-              <span class="px-2 py-0.5 rounded bg-[#0F293A] text-[#38BDF8] font-mono text-[11px] font-semibold border border-[#38BDF8]/30">FIGMA ARTBOARD OVERVIEW</span>
-              <span class="text-xs text-ma-muted">Siap Screenshot / Impor via html.to.design ke Antigravity</span>
-            </div>
-            <h2 class="text-lg sm:text-xl font-bold text-ma-text">grandMA2 XML Fixture Builder — Complete UI Design System</h2>
-          </div>
-
-          <!-- Zoom Controls -->
-          <div class="flex items-center gap-1.5">
-            <span class="text-xs font-mono text-ma-muted mr-1">Zoom:</span>
-            <button type="button" onclick="setOverviewZoom(0.75)" data-zoom="0.75" class="zoom-btn px-2.5 py-1 rounded-md text-xs font-mono border border-ma-border bg-ma-elevated text-ma-muted hover:text-ma-text">75%</button>
-            <button type="button" onclick="setOverviewZoom(0.85)" data-zoom="0.85" class="zoom-btn px-2.5 py-1 rounded-md text-xs font-mono border border-ma-border bg-ma-elevated text-ma-muted hover:text-ma-text">85%</button>
-            <button type="button" onclick="setOverviewZoom(1)" data-zoom="1" class="zoom-btn px-2.5 py-1 rounded-md text-xs font-mono border border-ma-yellow bg-[#3B2F0B] text-ma-yellow font-semibold">100%</button>
-            <button type="button" onclick="setOverviewZoom(1.1)" data-zoom="1.1" class="zoom-btn px-2.5 py-1 rounded-md text-xs font-mono border border-ma-border bg-ma-elevated text-ma-muted hover:text-ma-text">110%</button>
-          </div>
-        </div>
-
-        <!-- Design System Tokens Section -->
-        <div class="bg-ma-surface/95 border border-ma-border rounded-xl p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-ma-border">
-            <span class="text-xs font-mono uppercase tracking-wider text-[#38BDF8] font-semibold"># 00_Design_System_Tokens — Dark Lighting Console</span>
-            <span class="text-xs font-mono text-ma-muted">Inter (UI) • JetBrains Mono (DMX / Channel / XML)</span>
-          </div>
-
-          <!-- 10 Color Swatches -->
-          <div class="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-2.5">
-            <div class="p-2 rounded-lg bg-ma-canvas border border-ma-border"><div class="h-7 rounded bg-[#0B0D10] border border-ma-border mb-1.5"></div><div class="text-[10px] font-medium truncate">bg/canvas</div><div class="text-[9px] font-mono text-ma-muted">#0B0D10</div></div>
-            <div class="p-2 rounded-lg bg-ma-canvas border border-ma-border"><div class="h-7 rounded bg-[#14181F] border border-ma-border mb-1.5"></div><div class="text-[10px] font-medium truncate">bg/surface</div><div class="text-[9px] font-mono text-ma-muted">#14181F</div></div>
-            <div class="p-2 rounded-lg bg-ma-canvas border border-ma-border"><div class="h-7 rounded bg-[#1D232D] border border-ma-border mb-1.5"></div><div class="text-[10px] font-medium truncate">bg/elevated</div><div class="text-[9px] font-mono text-ma-muted">#1D232D</div></div>
-            <div class="p-2 rounded-lg bg-ma-canvas border border-ma-border"><div class="h-7 rounded bg-[#2A3240] mb-1.5"></div><div class="text-[10px] font-medium truncate">border</div><div class="text-[9px] font-mono text-ma-muted">#2A3240</div></div>
-            <div class="p-2 rounded-lg bg-ma-canvas border border-ma-border"><div class="h-7 rounded bg-[#F5B800] mb-1.5"></div><div class="text-[10px] font-medium truncate">accent</div><div class="text-[9px] font-mono text-ma-muted">#F5B800</div></div>
-            <div class="p-2 rounded-lg bg-ma-canvas border border-ma-border"><div class="h-7 rounded bg-[#D9A300] mb-1.5"></div><div class="text-[10px] font-medium truncate">hover</div><div class="text-[9px] font-mono text-ma-muted">#D9A300</div></div>
-            <div class="p-2 rounded-lg bg-ma-canvas border border-ma-border"><div class="h-7 rounded bg-[#F3F4F6] mb-1.5"></div><div class="text-[10px] font-medium truncate">text/primary</div><div class="text-[9px] font-mono text-ma-muted">#F3F4F6</div></div>
-            <div class="p-2 rounded-lg bg-ma-canvas border border-ma-border"><div class="h-7 rounded bg-[#9CA3AF] mb-1.5"></div><div class="text-[10px] font-medium truncate">text/muted</div><div class="text-[9px] font-mono text-ma-muted">#9CA3AF</div></div>
-            <div class="p-2 rounded-lg bg-ma-canvas border border-ma-border"><div class="h-7 rounded bg-[#22C55E] mb-1.5"></div><div class="text-[10px] font-medium truncate">success</div><div class="text-[9px] font-mono text-ma-muted">#22C55E</div></div>
-            <div class="p-2 rounded-lg bg-ma-canvas border border-ma-border"><div class="h-7 rounded bg-[#EF4444] mb-1.5"></div><div class="text-[10px] font-medium truncate">error</div><div class="text-[9px] font-mono text-ma-muted">#EF4444</div></div>
-          </div>
-
-          <!-- All 10 Category Badges + Typography Card -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 pt-2 border-t border-ma-border/70">
-            <div class="lg:col-span-8 p-3.5 rounded-lg bg-ma-canvas border border-ma-border">
-              <div class="text-[10px] font-mono uppercase text-ma-muted mb-2">10 Kategori Badge Attribute MA2</div>
-              <div class="flex flex-wrap gap-1.5">
-                <span class="px-2 py-1 rounded-md text-[11px] font-mono font-semibold bg-[#3B2F0B] text-[#FACC15]">Dimmer · DIM</span>
-                <span class="px-2 py-1 rounded-md text-[11px] font-mono font-semibold bg-[#0F293A] text-[#38BDF8]">Position · POSITIONMSPEED</span>
-                <span class="px-2 py-1 rounded-md text-[11px] font-mono font-semibold bg-[#2E1A3B] text-[#C084FC] inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-[#EF4444]"></span>Color · COLORRGB1</span>
-                <span class="px-2 py-1 rounded-md text-[11px] font-mono font-semibold bg-[#3B1D38] text-[#F472B6]">Prism · PRISMA1–4 / POS</span>
-                <span class="px-2 py-1 rounded-md text-[11px] font-mono font-semibold bg-[#1E293B] text-[#94A3B8]">Gobo · GOBO1_POS</span>
-                <span class="px-2 py-1 rounded-md text-[11px] font-mono font-semibold bg-[#143326] text-[#4ADE80]">Beam · SHUTTER / FROST</span>
-                <span class="px-2 py-1 rounded-md text-[11px] font-mono font-semibold bg-[#27272A] text-[#E4E4E7]">Shapers · BLADE1A</span>
-                <span class="px-2 py-1 rounded-md text-[11px] font-mono font-semibold bg-[#3B1F16] text-[#FB923C]">Control · LAMPCONTROL / RESET</span>
-                <span class="px-2 py-1 rounded-md text-[11px] font-mono font-semibold bg-[#0D3331] text-[#2DD4BF]">Atmos/SFX · HAZE / FAN</span>
-                <span class="px-2 py-1 rounded-md text-[11px] font-mono font-semibold bg-[#1F2937] text-[#9CA3AF]">Other · DUMMY (None)</span>
-              </div>
-            </div>
-            <div class="lg:col-span-4 p-3.5 rounded-lg bg-ma-canvas border border-ma-border flex flex-col justify-center gap-1.5">
-              <div class="text-[10px] font-mono uppercase text-ma-muted">Typography Scale</div>
-              <div class="flex items-baseline justify-between gap-2">
-                <span class="text-sm font-bold text-ma-text">Inter Bold / SemiBold</span>
-                <span class="text-[11px] text-ma-muted">Heading &amp; UI</span>
-              </div>
-              <div class="flex items-baseline justify-between gap-2">
-                <span class="font-mono text-xs text-ma-yellow font-semibold">JetBrains Mono 001–255</span>
-                <span class="text-[11px] text-ma-muted">DMX / ID / XML</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Horizontal Scrollable Zoomable Artboards Canvas -->
-        <div class="overflow-x-auto pb-8">
-          <div id="overviewZoomContainer" class="origin-top-left transition-transform duration-200 space-y-8 min-w-max px-1 py-2">
-            <!-- Baris 1: 5 Artboard Alur Utama + Panah Kuning -->
-            <div id="overviewFlowRow" class="inline-flex items-start gap-4"></div>
-
-            <!-- Baris 2: Floating Component Previews -->
-            <div class="pt-4 border-t border-ma-border/60">
-              <div class="text-xs font-mono uppercase tracking-wider text-[#F472B6] font-semibold mb-4">
-                # 06_Interactive_Components — Overlay &amp; Popover States (Siap Dev Mode / Antigravity)
-              </div>
-              <div id="overviewComponentsRow" class="inline-flex items-start gap-8"></div>
-            </div>
-          </div>
         </div>
       </div>
     </section>
@@ -1646,7 +1426,6 @@
       activePopoverFilteredKeys: [],
       activeDrawerRow: null,
       tempRanges: [],
-      overviewZoom: 1,
     };
 
     /* =====================================================================
@@ -1856,22 +1635,8 @@
     }
 
     /* =====================================================================
-       TOP FIGMA BAR & 4-STEP STEPPER
+       4-STEP STEPPER & VIEW NAVIGATION
        ===================================================================== */
-    function toggleFigmaBar(show) {
-      const bar = document.getElementById('figmaNavBar');
-      const restoreBtn = document.getElementById('restoreFigmaBarBtn');
-      if (show) {
-        bar.classList.remove('hidden');
-        restoreBtn.classList.add('hidden');
-        restoreBtn.classList.remove('inline-flex');
-      } else {
-        bar.classList.add('hidden');
-        restoreBtn.classList.remove('hidden');
-        restoreBtn.classList.add('inline-flex');
-      }
-    }
-
     function renderStepper(activeView) {
       const steps = [
         { id: 'setup',     num: '1', label: 'Setup Fixture' },
@@ -1919,7 +1684,8 @@
     }
 
     function navigateTo(view) {
-      state.currentView = view;
+      const targetView = ['start', 'setup', 'editor', 'generator', 'download'].includes(view) ? view : 'start';
+      state.currentView = targetView;
       closeAttrPopover();
       closeQuickTemplateMenu();
 
@@ -1927,146 +1693,28 @@
         state.channels = buildTemplateRows('beam16');
       }
 
-      const isAllFrames = view === 'allframes';
-      document.getElementById('allFramesBanner').classList.toggle('hidden', !isAllFrames);
-      document.querySelectorAll('.figma-frame-divider').forEach((el) => {
-        el.classList.toggle('hidden', !isAllFrames);
-      });
-
       document.querySelectorAll('.view-section').forEach((el) => el.classList.add('hidden'));
 
-      if (isAllFrames) {
-        renderSetupChips();
-        syncSetupInputs();
-        renderEditor();
-        renderGeneratorView();
-        renderDownloadView();
-        ['view-start', 'view-setup', 'view-editor', 'view-generator', 'view-download'].forEach((id) => {
-          const sec = document.getElementById(id);
-          if (sec) sec.classList.remove('hidden');
-        });
-      } else {
-        const activeSection = document.getElementById('view-' + view);
-        if (activeSection) activeSection.classList.remove('hidden');
-      }
-
-      // Highlight top Figma nav tab
-      document.querySelectorAll('.figma-tab-btn').forEach((btn) => {
-        const isAct = btn.dataset.nav === view;
-        btn.className = isAct
-          ? 'figma-tab-btn px-2.5 py-1 rounded-md text-xs font-semibold whitespace-nowrap transition-all bg-ma-yellow text-ma-canvas inline-flex items-center gap-1.5'
-          : 'figma-tab-btn px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-all text-ma-muted hover:text-ma-text hover:bg-ma-elevated inline-flex items-center gap-1.5';
-      });
+      const activeSection = document.getElementById('view-' + targetView);
+      if (activeSection) activeSection.classList.remove('hidden');
 
       // Stepper visibility on Screens 02–05
-      const showStepper = ['setup', 'editor', 'generator', 'download'].includes(view);
+      const showStepper = ['setup', 'editor', 'generator', 'download'].includes(targetView);
       document.getElementById('stepperBar').classList.toggle('hidden', !showStepper);
-      if (showStepper) renderStepper(view);
+      if (showStepper) renderStepper(targetView);
 
-      if (view === 'setup') {
+      if (targetView === 'setup') {
         renderSetupChips();
         syncSetupInputs();
-      } else if (view === 'editor') {
+      } else if (targetView === 'editor') {
         renderEditor();
-      } else if (view === 'generator') {
+      } else if (targetView === 'generator') {
         renderGeneratorView();
-      } else if (view === 'download') {
+      } else if (targetView === 'download') {
         renderDownloadView();
-      } else if (view === 'overview') {
-        renderOverviewCanvas();
       }
 
       window.scrollTo({ top: 0, behavior: 'instant' });
-    }
-
-    /**
-     * Export 1 file HTML statis berisi 5 artboard penuh (1440px) sejajar
-     * untuk langsung diimpor ke Figma menggunakan plugin html.to.design
-     */
-    function downloadFigmaFullHtml() {
-      try {
-        if (state.channels.length === 0) {
-          state.channels = buildTemplateRows('beam16');
-        }
-        renderSetupChips();
-        syncSetupInputs();
-        renderEditor();
-        renderGeneratorView();
-        renderDownloadView();
-
-        const clonedDoc = document.documentElement.cloneNode(true);
-
-        [
-          '#figmaNavBar',
-          '#restoreFigmaBarBtn',
-          '#importFileInput',
-          '#stepperBar',
-          '#allFramesBanner',
-          '#view-overview',
-          '#attrPopover',
-          '#rangeBackdrop',
-          '#rangeDrawer',
-          '#aiScannerModal',
-          '#toastRoot',
-        ].forEach((sel) => {
-          const el = clonedDoc.querySelector(sel);
-          if (el) el.remove();
-        });
-        clonedDoc.querySelectorAll('.figma-frame-divider, script').forEach((el) => el.remove());
-
-        const frames = [
-          { id: 'view-start',     title: '01_Start_Screen (1440×900)' },
-          { id: 'view-setup',     title: '02_Setup_Fixture (1440×900)' },
-          { id: 'view-editor',    title: '03_Channel_Table_Editor (1440×900)' },
-          { id: 'view-generator', title: '04_XML_Generator_Export (1440×900)' },
-          { id: 'view-download',  title: '05_Download_Menu (1440×900)' },
-        ];
-
-        const board = clonedDoc.ownerDocument.createElement('div');
-        board.style.cssText = 'display:flex;flex-direction:row;align-items:flex-start;gap:72px;padding:64px;background:#07090C;width:max-content;min-height:100vh;';
-
-        frames.forEach((f) => {
-          const sec = clonedDoc.querySelector('#' + f.id);
-          if (!sec) return;
-          sec.classList.remove('hidden');
-
-          const wrap = clonedDoc.ownerDocument.createElement('div');
-          wrap.style.cssText = 'width:1440px;flex-shrink:0;display:flex;flex-direction:column;';
-
-          const label = clonedDoc.ownerDocument.createElement('div');
-          label.textContent = f.title;
-          label.style.cssText = 'font-family:"JetBrains Mono",monospace;font-size:15px;font-weight:600;color:#38BDF8;margin-bottom:14px;';
-
-          const artboard = clonedDoc.ownerDocument.createElement('div');
-          artboard.style.cssText = 'width:1440px;min-height:900px;background:#0B0D10;border:2px solid #2A3240;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;';
-          artboard.appendChild(sec);
-
-          wrap.appendChild(label);
-          wrap.appendChild(artboard);
-          board.appendChild(wrap);
-        });
-
-        const clonedMain = clonedDoc.querySelector('main');
-        if (clonedMain) {
-          clonedMain.innerHTML = '';
-          clonedMain.appendChild(board);
-        }
-
-        const htmlOut = '<!DOCTYPE html>\n' + clonedDoc.outerHTML;
-        const blob = new Blob([htmlOut], { type: 'text/html;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'grandma2-fixture-builder-5-halaman-full-figma.html';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-
-        showToast('File HTML 5 halaman penuh diunduh — siap dimasukkan ke Figma!', 'success');
-      } catch (err) {
-        showToast('Gagal mengekspor HTML untuk Figma', 'error');
-      }
     }
 
     /* =====================================================================
@@ -3292,361 +2940,6 @@ ${blocks.join('\n')}
       } catch (err) {
         showToast('File XML bukan format grandMA2 yang valid', 'error');
       }
-    }
-
-    /* =====================================================================
-       SCREEN 06: FIGMA ARTBOARD OVERVIEW
-       ===================================================================== */
-    function setOverviewZoom(scale) {
-      state.overviewZoom = scale;
-      document.getElementById('overviewZoomContainer').style.transform = `scale(${scale})`;
-
-      document.querySelectorAll('.zoom-btn').forEach((btn) => {
-        const isAct = Number(btn.dataset.zoom) === scale;
-        btn.className = isAct
-          ? 'zoom-btn px-2.5 py-1 rounded-md text-xs font-mono border border-ma-yellow bg-[#3B2F0B] text-ma-yellow font-semibold'
-          : 'zoom-btn px-2.5 py-1 rounded-md text-xs font-mono border border-ma-border bg-ma-elevated text-ma-muted hover:text-ma-text';
-      });
-    }
-
-    function renderOverviewCanvas() {
-      const flowRow = document.getElementById('overviewFlowRow');
-      const compRow = document.getElementById('overviewComponentsRow');
-
-      const fn = getEffectiveFilename();
-      const stats = getXmlStats(buildGrandMA2Xml());
-      const sampleRows = state.channels.slice(0, 6);
-
-      const flowArrow = `
-        <div class="flex items-center justify-center pt-[165px] shrink-0 text-ma-yellow">
-          <div class="w-8 h-[2px] bg-ma-yellow/80"></div>
-          <svg class="w-4 h-4 -ml-1" viewBox="0 0 24 24" fill="currentColor"><polygon points="8,5 19,12 8,19"></polygon></svg>
-        </div>
-      `;
-
-      const miniTableRows = sampleRows.map((ch, i) => {
-        const m = getAttr(ch.attrKey);
-        const c = getCatStyle(m.category);
-        const dotStyle = m.dot.includes('gradient') ? `background:${m.dot};` : `background-color:${m.dot};`;
-        return `
-          <div class="grid grid-cols-12 px-2 py-1 items-center text-[8.5px] border-t border-ma-border/60">
-            <div class="col-span-2 font-mono text-ma-muted">${pad2(i + 1)}</div>
-            <div class="col-span-5 flex items-center gap-1 truncate text-ma-text"><span class="w-1.5 h-1.5 rounded-full shrink-0" style="${dotStyle}"></span>${m.label}</div>
-            <div class="col-span-3 font-mono text-[7.5px] truncate" style="color:${c.text};">${m.ma2Id}</div>
-            <div class="col-span-2 font-mono text-right text-ma-text">${ch.defaultVal}</div>
-          </div>
-        `;
-      }).join('');
-
-      flowRow.innerHTML = `
-        <!-- Artboard 01 -->
-        <div class="w-[270px] flex flex-col group">
-          <div class="flex items-center justify-between mb-2 px-1">
-            <span class="text-xs font-mono font-semibold text-[#38BDF8]">01_Start_Screen</span>
-            <span class="text-[10px] font-mono text-ma-muted">1440×900</span>
-          </div>
-          <div onclick="navigateTo('start')" class="cursor-pointer h-[340px] rounded-xl bg-ma-canvas border-2 border-ma-border group-hover:border-ma-yellow p-5 flex flex-col items-center justify-center text-center ma-hero-glow transition-all shadow-2xl">
-            <span class="px-2.5 py-0.5 rounded-full bg-ma-surface border border-ma-border text-[8.5px] font-mono text-ma-text mb-3">● grandMA2 XML Fixture Builder</span>
-            <div class="text-base font-bold text-ma-text leading-snug mb-2">Buat Profil Fixture DMX <span class="text-ma-yellow">Lebih Cepat</span></div>
-            <p class="text-[9px] text-ma-muted mb-4 leading-relaxed">Atur channel lengkap dari Dimmer, Prism 1–4, hingga Haze &amp; Fan → .xml MA2.</p>
-            <div class="px-4 py-1.5 rounded-lg bg-ma-yellow text-ma-canvas text-[10px] font-semibold mb-1.5">Mulai Buat Fixture →</div>
-            <div class="px-3 py-1 rounded-md bg-ma-surface border border-[#38BDF8]/40 text-[#38BDF8] text-[9px] font-medium">📷 Scan Foto Manual (AI)</div>
-          </div>
-        </div>
-
-        ${flowArrow}
-
-        <!-- Artboard 02 -->
-        <div class="w-[270px] flex flex-col group">
-          <div class="flex items-center justify-between mb-2 px-1">
-            <span class="text-xs font-mono font-semibold text-[#38BDF8]">02_Setup_Fixture</span>
-            <span class="text-[10px] font-mono text-ma-muted">1440×900</span>
-          </div>
-          <div onclick="navigateTo('setup')" class="cursor-pointer h-[340px] rounded-xl bg-ma-canvas border-2 border-ma-border group-hover:border-ma-yellow overflow-hidden flex flex-col transition-all shadow-2xl">
-            <div class="h-7 px-3 bg-ma-surface border-b border-ma-border flex items-center justify-between text-[8.5px] font-mono">
-              <span class="text-ma-yellow font-semibold">1. Setup Fixture</span>
-              <span class="text-ma-muted">2 → 3 → 4</span>
-            </div>
-            <div class="flex-1 p-3.5 flex items-center justify-center">
-              <div class="w-full bg-ma-surface border border-ma-border rounded-lg p-3 space-y-2">
-                <div class="flex justify-between items-center">
-                  <span class="text-[10px] font-semibold text-ma-text">Konfigurasi Awal</span>
-                  <span class="text-[8px] font-mono text-ma-yellow bg-ma-elevated px-1.5 py-0.5 rounded">1 / 4</span>
-                </div>
-                <div class="h-6 px-2 rounded bg-ma-elevated border border-ma-border flex items-center text-[9px] text-ma-text truncate">${escXml(state.fixtureName)}</div>
-                <div class="grid grid-cols-2 gap-1.5">
-                  <div class="h-6 px-2 rounded bg-ma-elevated border border-ma-border flex items-center text-[8.5px] text-ma-muted truncate">${escXml(state.manufacturer)}</div>
-                  <div class="h-6 px-2 rounded bg-ma-elevated border border-ma-border flex items-center text-[8.5px] font-mono text-ma-text">${escXml(state.shortName)}</div>
-                </div>
-                <div class="flex flex-wrap gap-1 text-[7.5px] font-mono">
-                  <span class="px-1.5 py-0.5 rounded bg-ma-elevated text-ma-muted">2Ch</span>
-                  <span class="px-1.5 py-0.5 rounded bg-ma-elevated text-ma-muted">7Ch</span>
-                  <span class="px-1.5 py-0.5 rounded bg-[#3B2F0B] border border-ma-yellow text-ma-yellow">${state.channels.length}Ch</span>
-                  <span class="px-1.5 py-0.5 rounded bg-ma-elevated text-ma-muted">20Ch</span>
-                </div>
-                <div class="h-7 rounded-md bg-ma-yellow text-ma-canvas text-[9.5px] font-semibold flex items-center justify-center">
-                  Buat Tabel Channel (${state.channels.length} Baris) →
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        ${flowArrow}
-
-        <!-- Artboard 03 -->
-        <div class="w-[295px] flex flex-col group">
-          <div class="flex items-center justify-between mb-2 px-1">
-            <span class="text-xs font-mono font-semibold text-[#38BDF8]">03_Channel_Table_Editor</span>
-            <span class="text-[10px] font-mono text-ma-muted">1440×900</span>
-          </div>
-          <div onclick="navigateTo('editor')" class="cursor-pointer h-[340px] rounded-xl bg-ma-canvas border-2 border-ma-border group-hover:border-ma-yellow overflow-hidden flex flex-col transition-all shadow-2xl">
-            <div class="h-8 px-2.5 bg-ma-surface border-b border-ma-border flex items-center justify-between">
-              <div class="flex items-center gap-1 min-w-0">
-                <span class="text-[9.5px] font-semibold text-ma-text truncate max-w-[115px]">${escXml(state.fixtureName)}</span>
-                <span class="px-1.5 py-0.5 rounded bg-[#3B2F0B] text-ma-yellow font-mono text-[8px]">${state.channels.length} CH</span>
-              </div>
-              <span class="px-2 py-0.5 rounded bg-ma-yellow text-ma-canvas text-[8px] font-bold shrink-0">Generator XML →</span>
-            </div>
-            <div class="p-2.5 flex-1 overflow-hidden">
-              <div class="rounded-lg bg-ma-surface border border-ma-border overflow-hidden">
-                <div class="grid grid-cols-12 bg-ma-elevated px-2 py-1 text-[7.5px] font-semibold text-ma-muted uppercase">
-                  <div class="col-span-2">CH</div>
-                  <div class="col-span-5">Attribute</div>
-                  <div class="col-span-3">MA2 ID</div>
-                  <div class="col-span-2 text-right">Def</div>
-                </div>
-                ${miniTableRows}
-              </div>
-              <div class="mt-2 flex flex-wrap gap-1 text-[7px] font-mono">
-                <span class="px-1.5 py-0.5 rounded bg-[#3B1D38] text-[#F472B6]">Prism 1–4</span>
-                <span class="px-1.5 py-0.5 rounded bg-[#0D3331] text-[#2DD4BF]">Haze / Fan</span>
-                <span class="px-1.5 py-0.5 rounded bg-[#3B1F16] text-[#FB923C]">Lamp / Reset</span>
-              </div>
-            </div>
-            <div class="h-6 px-2.5 bg-ma-surface border-t border-ma-border flex items-center justify-between text-[8px] font-mono text-ma-muted">
-              <span>Footprint 1–${state.channels.length}</span>
-              <span class="text-ma-success">● Valid</span>
-            </div>
-          </div>
-        </div>
-
-        ${flowArrow}
-
-        <!-- Artboard 04 -->
-        <div class="w-[295px] flex flex-col group">
-          <div class="flex items-center justify-between mb-2 px-1">
-            <span class="text-xs font-mono font-semibold text-[#38BDF8]">04_XML_Generator_Export</span>
-            <span class="text-[10px] font-mono text-ma-muted">1440×900</span>
-          </div>
-          <div onclick="navigateTo('generator')" class="cursor-pointer h-[340px] rounded-xl bg-ma-canvas border-2 border-ma-border group-hover:border-ma-yellow overflow-hidden flex flex-col transition-all shadow-2xl">
-            <div class="h-7 px-3 bg-ma-surface border-b border-ma-border flex items-center justify-between text-[8.5px] font-mono">
-              <span class="text-ma-yellow font-semibold">3. Generator XML</span>
-              <span class="text-ma-success">v${state.generator.version}</span>
-            </div>
-            <div class="flex-1 p-2.5 grid grid-cols-12 gap-2 overflow-hidden">
-              <div class="col-span-5 flex flex-col justify-between gap-1.5">
-                <div class="p-2 rounded bg-ma-surface border border-ma-border space-y-1 text-[7.5px]">
-                  <div class="font-semibold text-ma-text">Validasi</div>
-                  <div class="text-ma-success">✓ Identitas</div>
-                  <div class="text-ma-success">✓ DMX 0–255</div>
-                  <div class="text-ma-success">✓ Fine 16-bit</div>
-                </div>
-                <div class="p-2 rounded bg-ma-surface border border-ma-border space-y-1 text-[7.5px] text-ma-muted">
-                  <div class="font-mono text-ma-yellow">${escXml(state.generator.modeName)}</div>
-                  <div>ChannelSets ✓</div>
-                  <div>Pretty-Print ✓</div>
-                </div>
-                <div class="h-6 rounded bg-ma-yellow text-ma-canvas text-[8px] font-bold flex items-center justify-center">
-                  Menu Download →
-                </div>
-              </div>
-              <div class="col-span-7 rounded bg-[#090B0E] border border-ma-border p-2 flex flex-col overflow-hidden">
-                <div class="flex items-center justify-between pb-1 mb-1 border-b border-ma-border/60 text-[7.5px] font-mono">
-                  <span class="text-ma-yellow truncate max-w-[90px]">${escXml(fn)}</span>
-                  <span class="text-ma-muted">${stats.kb} KB</span>
-                </div>
-                <div class="font-mono text-[7.5px] leading-relaxed text-[#94A3B8] overflow-hidden">
-                  <span class="text-[#38BDF8]">&lt;MA</span> <span class="text-[#FACC15]">major_vers</span>=<span class="text-[#FB923C]">"3"</span>&gt;<br/>
-                  &nbsp;<span class="text-[#38BDF8]">&lt;FixtureType</span> <span class="text-[#FACC15]">name</span>=<span class="text-[#4ADE80]">"${escXml(state.shortName)}"</span>&gt;<br/>
-                  &nbsp;&nbsp;<span class="text-[#38BDF8]">&lt;ChannelType</span> <span class="text-[#FACC15]">attribute</span>=<span class="text-[#4ADE80]">"PAN"</span>/&gt;<br/>
-                  &nbsp;&nbsp;<span class="text-[#38BDF8]">&lt;ChannelType</span> <span class="text-[#FACC15]">attribute</span>=<span class="text-[#4ADE80]">"PRISMA1"</span>/&gt;<br/>
-                  &nbsp;&nbsp;<span class="text-[#38BDF8]">&lt;ChannelType</span> <span class="text-[#FACC15]">attribute</span>=<span class="text-[#4ADE80]">"LAMPCONTROL"</span>/&gt;<br/>
-                  &nbsp;&nbsp;<span class="text-[#38BDF8]">&lt;ChannelType</span> <span class="text-[#FACC15]">attribute</span>=<span class="text-[#4ADE80]">"HAZE"</span>/&gt;<br/>
-                  &nbsp;<span class="text-[#38BDF8]">&lt;/FixtureType&gt;</span><br/>
-                  <span class="text-[#38BDF8]">&lt;/MA&gt;</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        ${flowArrow}
-
-        <!-- Artboard 05 -->
-        <div class="w-[270px] flex flex-col group">
-          <div class="flex items-center justify-between mb-2 px-1">
-            <span class="text-xs font-mono font-semibold text-[#38BDF8]">05_Download_Menu</span>
-            <span class="text-[10px] font-mono text-ma-muted">1440×900</span>
-          </div>
-          <div onclick="navigateTo('download')" class="cursor-pointer h-[340px] rounded-xl bg-ma-canvas border-2 border-ma-border group-hover:border-ma-yellow overflow-hidden flex flex-col transition-all shadow-2xl">
-            <div class="h-7 px-3 bg-ma-surface border-b border-ma-border flex items-center justify-between text-[8.5px] font-mono">
-              <span class="text-ma-yellow font-semibold">4. Download</span>
-              <span class="text-ma-success">Siap Patch</span>
-            </div>
-            <div class="flex-1 p-3.5 flex flex-col justify-between">
-              <div class="p-3 rounded-lg bg-ma-surface border border-ma-yellow/40 border-t-2 border-t-ma-yellow space-y-2.5 text-center">
-                <div class="w-7 h-7 mx-auto rounded-lg bg-[#0F291A] border border-ma-success/40 text-ma-success flex items-center justify-center text-xs font-bold">✓</div>
-                <div class="font-mono text-[8.5px] text-ma-text truncate">${escXml(fn)}</div>
-                <div class="font-mono text-[7.5px] text-ma-muted">${state.channels.length} CH • ${stats.kb} KB</div>
-                <div class="h-7 rounded-md bg-ma-yellow text-ma-canvas text-[9.5px] font-bold flex items-center justify-center">
-                  ↓ Download File .XML
-                </div>
-                <div class="grid grid-cols-2 gap-1 text-[7.5px] text-ma-muted">
-                  <div class="py-1 rounded bg-ma-elevated border border-ma-border">Backup .JSON</div>
-                  <div class="py-1 rounded bg-ma-elevated border border-ma-border">Copy XML</div>
-                </div>
-              </div>
-              <div class="p-2 rounded bg-ma-surface border border-ma-border text-[7.5px] text-ma-muted leading-relaxed">
-                <div class="text-ma-text font-semibold mb-0.5">Cara Masukkan ke grandMA2:</div>
-                1. Copy ke <span class="font-mono text-ma-yellow">gma2/library</span><br/>
-                2. Setup &gt; Patch &amp; Fixture Schedule<br/>
-                3. Import &amp; Patch
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-
-      // Floating Component Previews
-      const showcaseKeys = [
-        'prism1', 'prism1_pos', 'prism2', 'prism3', 'prism4', 'prism4_pos',
-        'pos_speed', 'lamp_control', 'reset', 'haze', 'fan', 'dummy'
-      ];
-      const showcaseItems = showcaseKeys.map((k) => {
-        const m = getAttr(k);
-        const c = getCatStyle(m.category);
-        return `
-          <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-ma-elevated/60 border border-ma-border/60">
-            <span class="flex items-center gap-2 min-w-0">
-              <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${m.dot};"></span>
-              <span class="text-[11px] font-medium text-ma-text truncate">${m.label}</span>
-            </span>
-            <span class="px-1.5 py-0.5 rounded font-mono text-[9.5px] font-semibold shrink-0" style="background-color:${c.bg};color:${c.text};">${m.ma2Id}</span>
-          </div>
-        `;
-      }).join('');
-
-      compRow.innerHTML = `
-        <!-- Component 1: Searchable Categorized Attribute Dropdown -->
-        <div class="w-[380px] flex flex-col">
-          <div class="flex items-center justify-between mb-2 px-1">
-            <span class="text-xs font-mono font-semibold text-[#F472B6]">Component_Attribute_Dropdown</span>
-            <span class="text-[10px] font-mono text-ma-muted">Portal 350px • ${ATTRIBUTE_LIBRARY.length} Attr</span>
-          </div>
-          <div class="rounded-xl bg-ma-surface border border-[#F472B6]/45 shadow-2xl overflow-hidden">
-            <div class="p-3 bg-ma-elevated border-b border-ma-border space-y-2">
-              <div class="h-8 px-3 rounded-lg bg-ma-canvas border border-ma-yellow/60 flex items-center justify-between text-[11px] text-ma-muted">
-                <span>🔍 Cari: prism, lamp, reset, fan, haze...</span>
-                <span class="font-mono text-ma-yellow">${ATTRIBUTE_LIBRARY.length}</span>
-              </div>
-              <div class="flex flex-wrap gap-1 text-[9.5px] font-mono">
-                <span class="px-2 py-0.5 rounded bg-ma-yellow text-ma-canvas font-semibold">Semua</span>
-                <span class="px-2 py-0.5 rounded bg-ma-canvas text-[#F472B6] border border-ma-border">Prism</span>
-                <span class="px-2 py-0.5 rounded bg-ma-canvas text-[#FB923C] border border-ma-border">Control</span>
-                <span class="px-2 py-0.5 rounded bg-ma-canvas text-[#2DD4BF] border border-ma-border">Atmos/SFX</span>
-                <span class="px-2 py-0.5 rounded bg-ma-canvas text-[#9CA3AF] border border-ma-border">Other</span>
-              </div>
-            </div>
-            <div class="p-2.5 grid grid-cols-2 gap-1.5">
-              ${showcaseItems}
-            </div>
-          </div>
-        </div>
-
-        <!-- Component 2: Right-Hand Slide-Over Side Drawer Range -->
-        <div class="w-[380px] flex flex-col">
-          <div class="flex items-center justify-between mb-2 px-1">
-            <span class="text-xs font-mono font-semibold text-[#2DD4BF]">Component_Range_SideDrawer</span>
-            <span class="text-[10px] font-mono text-ma-muted">Drawer 440px • DMX 0–255</span>
-          </div>
-          <div class="rounded-xl bg-ma-surface border border-[#2DD4BF]/45 shadow-2xl overflow-hidden">
-            <div class="px-4 py-3 border-b border-ma-border flex items-center justify-between">
-              <div>
-                <div class="flex items-center gap-1.5 mb-0.5">
-                  <span class="px-1.5 py-0.5 rounded font-mono text-[9.5px] font-semibold bg-[#3B1F16] text-[#FB923C]">LAMPCONTROL</span>
-                  <span class="text-[10px] font-mono text-ma-muted">DMX 0–255</span>
-                </div>
-                <div class="text-xs font-semibold text-ma-text">CH 15 — Lamp Control</div>
-              </div>
-              <span class="text-ma-muted text-xs">✕</span>
-            </div>
-            <div class="p-4 space-y-3">
-              <div>
-                <div class="h-5 w-full rounded bg-ma-canvas border border-ma-border relative overflow-hidden">
-                  <div class="absolute inset-y-0 left-0 w-[50%] bg-[#22C55E]/85 border-r border-ma-canvas"></div>
-                  <div class="absolute inset-y-0 left-[50%] w-[28%] bg-[#F5B800]/85 border-r border-ma-canvas"></div>
-                  <div class="absolute inset-y-0 left-[78%] w-[22%] bg-[#38BDF8]/85"></div>
-                </div>
-                <div class="flex justify-between text-[9px] font-mono text-ma-muted mt-1"><span>0</span><span>128</span><span>200</span><span>255</span></div>
-              </div>
-              <div class="space-y-1.5 text-[10.5px]">
-                <div class="grid grid-cols-12 gap-1.5 p-1.5 rounded bg-ma-elevated border border-ma-border items-center">
-                  <div class="col-span-6 text-ma-text flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#22C55E]"></span>Idle / Normal</div>
-                  <div class="col-span-3 font-mono text-center bg-ma-canvas rounded py-0.5">0</div>
-                  <div class="col-span-3 font-mono text-center bg-ma-canvas rounded py-0.5">127</div>
-                </div>
-                <div class="grid grid-cols-12 gap-1.5 p-1.5 rounded bg-ma-elevated border border-ma-border items-center">
-                  <div class="col-span-6 text-ma-text flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#F5B800]"></span>Lamp Off</div>
-                  <div class="col-span-3 font-mono text-center bg-ma-canvas rounded py-0.5">128</div>
-                  <div class="col-span-3 font-mono text-center bg-ma-canvas rounded py-0.5">199</div>
-                </div>
-                <div class="grid grid-cols-12 gap-1.5 p-1.5 rounded bg-ma-elevated border border-ma-border items-center">
-                  <div class="col-span-6 text-ma-text flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[#38BDF8]"></span>Lamp On</div>
-                  <div class="col-span-3 font-mono text-center bg-ma-canvas rounded py-0.5">200</div>
-                  <div class="col-span-3 font-mono text-center bg-ma-canvas rounded py-0.5">255</div>
-                </div>
-              </div>
-              <div class="flex justify-end gap-2 pt-2 border-t border-ma-border">
-                <span class="px-3 py-1 rounded bg-ma-elevated border border-ma-border text-[10px] text-ma-muted">Batal</span>
-                <span class="px-3 py-1 rounded bg-ma-yellow text-ma-canvas text-[10px] font-semibold">Simpan Range</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Component 3: AI Manual Book Scanner Modal -->
-        <div class="w-[380px] flex flex-col">
-          <div class="flex items-center justify-between mb-2 px-1">
-            <span class="text-xs font-mono font-semibold text-[#38BDF8]">Component_AI_Manual_Scanner</span>
-            <span class="text-[10px] font-mono text-ma-muted">Vision OCR → Auto-Fill</span>
-          </div>
-          <div class="rounded-xl bg-ma-surface border border-[#38BDF8]/45 shadow-2xl overflow-hidden">
-            <div class="px-4 py-3 bg-ma-elevated border-b border-ma-border flex items-center justify-between">
-              <div>
-                <span class="px-1.5 py-0.5 rounded bg-[#0F293A] text-[#38BDF8] font-mono text-[9px] font-semibold">AI VISION OCR</span>
-                <div class="text-xs font-semibold text-ma-text mt-0.5">Scan Foto Manual Book</div>
-              </div>
-              <span class="text-[10px] font-mono text-ma-success">98.4%</span>
-            </div>
-            <div class="p-4 space-y-2.5">
-              <div class="p-2.5 rounded-lg border border-dashed border-[#38BDF8]/50 bg-ma-canvas text-center text-[10px] text-[#38BDF8]">
-                📷 Foto Tabel DMX Manual Book (JPG / Kamera)
-              </div>
-              <div class="space-y-1 text-[10px]">
-                <div class="flex justify-between px-2 py-1 rounded bg-ma-elevated"><span>CH 01 · Pan (16-bit)</span><span class="font-mono text-[#38BDF8]">PAN</span></div>
-                <div class="flex justify-between px-2 py-1 rounded bg-ma-elevated"><span>CH 10 · Prism 1</span><span class="font-mono text-[#F472B6]">PRISMA1</span></div>
-                <div class="flex justify-between px-2 py-1 rounded bg-ma-elevated"><span>CH 15 · Lamp On/Off</span><span class="font-mono text-[#FB923C]">LAMPCONTROL</span></div>
-              </div>
-              <div class="h-7 rounded-lg bg-ma-yellow text-ma-canvas text-[10px] font-bold flex items-center justify-center">
-                Terapkan ke Tabel Channel →
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-
-      setOverviewZoom(state.overviewZoom);
     }
 
     /* =====================================================================
