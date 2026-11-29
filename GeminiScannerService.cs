@@ -78,6 +78,18 @@ internal sealed class ScanManualResult
     [JsonPropertyName("warnings")]
     public List<string> Warnings { get; set; } = [];
 
+    [JsonPropertyName("isMultiInstance")]
+    public bool IsMultiInstance { get; set; }
+
+    [JsonPropertyName("blockCount")]
+    public int BlockCount { get; set; } = 1;
+
+    [JsonPropertyName("mainChannelCount")]
+    public int MainChannelCount { get; set; }
+
+    [JsonPropertyName("cellChannelCount")]
+    public int CellChannelCount { get; set; }
+
     [JsonPropertyName("channels")]
     public List<ScannedChannelDto> Channels { get; set; } = [];
 }
@@ -215,6 +227,11 @@ internal sealed class GeminiScannerService
                - For "tilt": extract total tilt angle if printed and center symmetrically around 0° (e.g., 270° -> physFrom: -135, physTo: 135; 250° -> -125..125; 180° -> -90..90). Default if unspecified: -135 and 135.
                - For all other attributes: use physFrom: 0, physTo: 1.
             8. "confidence": Integer 0-100 indicating how legible and certain the extraction is.
+            9. Multi-Instance / Per-Block Fixture Detection ("isMultiInstance", "blockCount", "mainChannelCount", "cellChannelCount"):
+               - If the DMX table has repeating identical cell/pixel/zone blocks (such as LED Bar RGB1..RGB8, Matrix, Sunstrip Dim1..10, or Moving Wash with global Main channels + Ring/Zone RGBW blocks):
+                 * Set "isMultiInstance": true, "blockCount": number of repeating blocks (>= 2), "mainChannelCount": count of leading global/main channels (0 if none), "cellChannelCount": channels per single block (>= 1).
+                 * Still emit ALL expanded sequential channels (Main + Block 1..N) in "channels".
+               - Otherwise set "isMultiInstance": false, "blockCount": 1, "mainChannelCount": 0, "cellChannelCount": 0.
             """;
 
         var userText = new StringBuilder();
@@ -268,6 +285,10 @@ internal sealed class GeminiScannerService
                         ["modeName"] = new { type = "STRING" },
                         ["confidence"] = new { type = "INTEGER" },
                         ["notes"] = new { type = "STRING" },
+                        ["isMultiInstance"] = new { type = "BOOLEAN" },
+                        ["blockCount"] = new { type = "INTEGER" },
+                        ["mainChannelCount"] = new { type = "INTEGER" },
+                        ["cellChannelCount"] = new { type = "INTEGER" },
                         ["channels"] = new
                         {
                             type = "ARRAY",
@@ -480,6 +501,15 @@ internal sealed class GeminiScannerService
         var modeName = string.IsNullOrWhiteSpace(raw.ModeName) ? $"{channels.Count}Ch AI Scan" : raw.ModeName.Trim();
         int confidence = raw.Confidence.HasValue ? Math.Clamp(raw.Confidence.Value, 1, 100) : 92;
 
+        int rawMainCount = raw.MainChannelCount ?? 0;
+        int rawBlockCount = raw.BlockCount ?? 1;
+        int rawCellCount = raw.CellChannelCount ?? 0;
+        bool validMultiInstance = raw.IsMultiInstance == true
+            && rawMainCount >= 0
+            && rawCellCount >= 1
+            && rawBlockCount >= 2
+            && rawMainCount + rawBlockCount * rawCellCount <= channels.Count;
+
         return new ScanManualResult
         {
             Success = true,
@@ -491,6 +521,10 @@ internal sealed class GeminiScannerService
             Confidence = confidence,
             Notes = (raw.Notes ?? string.Empty).Trim(),
             Warnings = warnings,
+            IsMultiInstance = validMultiInstance,
+            BlockCount = validMultiInstance ? rawBlockCount : 1,
+            MainChannelCount = validMultiInstance ? rawMainCount : channels.Count,
+            CellChannelCount = validMultiInstance ? rawCellCount : 0,
             Channels = channels,
         };
     }
@@ -736,6 +770,10 @@ internal sealed class RawGeminiExtraction
     public string? ModeName { get; set; }
     public int? Confidence { get; set; }
     public string? Notes { get; set; }
+    public bool? IsMultiInstance { get; set; }
+    public int? BlockCount { get; set; }
+    public int? MainChannelCount { get; set; }
+    public int? CellChannelCount { get; set; }
     public List<RawGeminiChannel>? Channels { get; set; }
 }
 

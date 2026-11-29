@@ -13,6 +13,7 @@ var tests = new List<(string Name, Func<Task> Run)>
     ("GeminiScannerService ignores thought parts and normalizes 16-bit Coarse/Fine & ChannelSets", TestGeminiScanAnd16BitReconciliationAsync),
     ("GeminiScannerService handles error status codes cleanly", TestGeminiErrorHandlingAsync),
     ("ScanRequestParser parses multipart/form-data and JSON base64 data URLs", TestScanRequestParserAsync),
+    ("GeminiScannerService validates Multi-Instance metadata and schema", TestMultiInstanceDetectionAndSchemaAsync),
     ("Vercel config & .mjs endpoints match ATTRIBUTE_LIBRARY and schema", TestVercelArtifactsAndParityAsync),
 };
 
@@ -349,6 +350,77 @@ static Task TestVercelArtifactsAndParityAsync()
     Assert(scanMjs.Contains("export async function POST("), "api/scan-manual.mjs missing POST handler");
     Assert(scannerMjs.Contains("gemini-2.5-flash"), "lib/geminiScanner.mjs missing gemini-2.5-flash");
     Assert(scannerMjs.Contains("physFrom") && scannerMjs.Contains("physTo"), "lib/geminiScanner.mjs missing physFrom/physTo");
+    Assert(
+        scannerMjs.Contains("isMultiInstance") &&
+        scannerMjs.Contains("blockCount") &&
+        scannerMjs.Contains("mainChannelCount") &&
+        scannerMjs.Contains("cellChannelCount"),
+        "lib/geminiScanner.mjs missing Multi-Instance schema properties");
+
+    return Task.CompletedTask;
+}
+
+static Task TestMultiInstanceDetectionAndSchemaAsync()
+{
+    var payloadJson = JsonSerializer.Serialize(GeminiScannerService.BuildGeminiRequestPayload(
+        new byte[] { 137, 80, 78, 71 }, "image/png", "bar8.png", "24Ch LED Bar"));
+    using var payloadDoc = JsonDocument.Parse(payloadJson);
+    var props = payloadDoc.RootElement
+        .GetProperty("generationConfig")
+        .GetProperty("responseSchema")
+        .GetProperty("properties");
+
+    Assert(props.TryGetProperty("isMultiInstance", out _), "responseSchema missing isMultiInstance");
+    Assert(props.TryGetProperty("blockCount", out _), "responseSchema missing blockCount");
+    Assert(props.TryGetProperty("mainChannelCount", out _), "responseSchema missing mainChannelCount");
+    Assert(props.TryGetProperty("cellChannelCount", out _), "responseSchema missing cellChannelCount");
+
+    // Valid multi-instance extraction: 2 Main + 4 blocks x 3 RGB = 14 channels
+    var channels14 = new List<RawGeminiChannel>
+    {
+        new() { ChannelNumber = 1, ManualLabel = "Dimmer", AttrKey = "dimmer", DefaultVal = 0, HighlightVal = 255 },
+        new() { ChannelNumber = 2, ManualLabel = "Strobe", AttrKey = "strobe", DefaultVal = 0, HighlightVal = 0 },
+    };
+    for (int b = 0; b < 4; b++)
+    {
+        int baseCh = 3 + b * 3;
+        channels14.Add(new RawGeminiChannel { ChannelNumber = baseCh, ManualLabel = $"Red {b + 1}", AttrKey = "color_r" });
+        channels14.Add(new RawGeminiChannel { ChannelNumber = baseCh + 1, ManualLabel = $"Green {b + 1}", AttrKey = "color_g" });
+        channels14.Add(new RawGeminiChannel { ChannelNumber = baseCh + 2, ManualLabel = $"Blue {b + 1}", AttrKey = "color_b" });
+    }
+
+    var validMulti = GeminiScannerService.NormalizeExtraction(new RawGeminiExtraction
+    {
+        FixtureName = "Wash Bar 4Zone",
+        ShortName = "WBAR4",
+        IsMultiInstance = true,
+        BlockCount = 4,
+        MainChannelCount = 2,
+        CellChannelCount = 3,
+        Channels = channels14,
+    }, "wbar4.png");
+
+    Assert(validMulti.IsMultiInstance, "Expected valid multi-instance flag true");
+    Assert(validMulti.BlockCount == 4, $"Expected BlockCount=4, got {validMulti.BlockCount}");
+    Assert(validMulti.MainChannelCount == 2, $"Expected MainChannelCount=2, got {validMulti.MainChannelCount}");
+    Assert(validMulti.CellChannelCount == 3, $"Expected CellChannelCount=3, got {validMulti.CellChannelCount}");
+
+    // Out-of-bounds claim: 2 + 8*4 = 34 > 14 channels -> must safely fall back to single module
+    var fallbackSingle = GeminiScannerService.NormalizeExtraction(new RawGeminiExtraction
+    {
+        FixtureName = "Mismatch Claim",
+        ShortName = "MISM",
+        IsMultiInstance = true,
+        BlockCount = 8,
+        MainChannelCount = 2,
+        CellChannelCount = 4,
+        Channels = channels14,
+    }, "mismatch.png");
+
+    Assert(!fallbackSingle.IsMultiInstance, "Out-of-bounds multi-instance should fall back to false");
+    Assert(fallbackSingle.BlockCount == 1, $"Expected fallback BlockCount=1, got {fallbackSingle.BlockCount}");
+    Assert(fallbackSingle.MainChannelCount == 14, $"Expected fallback MainChannelCount=14, got {fallbackSingle.MainChannelCount}");
+    Assert(fallbackSingle.CellChannelCount == 0, $"Expected fallback CellChannelCount=0, got {fallbackSingle.CellChannelCount}");
 
     return Task.CompletedTask;
 }

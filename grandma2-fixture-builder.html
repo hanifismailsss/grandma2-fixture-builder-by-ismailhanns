@@ -389,8 +389,28 @@
             </div>
           </div>
 
-          <!-- Total Channel DMX -->
+          <!-- Arsitektur Fixture: Single vs Multi-Instance (Main Per Block) -->
           <div>
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-sm font-medium text-ma-text">
+                Tipe Struktur Fixture
+              </label>
+              <span class="text-[11px] font-mono text-ma-muted">grandMA2 Module &amp; Instance</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-ma-elevated border border-ma-border">
+              <button type="button" id="setupModeSingleBtn" onclick="setSetupArchitecture('single')" class="px-3 py-2 rounded-lg text-xs font-semibold transition-all bg-ma-surface text-ma-yellow border border-ma-yellow/40 shadow-sm text-left">
+                <div>Single Module</div>
+                <div class="text-[10px] font-normal text-ma-muted">Spot / Beam / PAR standar (1 Instance)</div>
+              </button>
+              <button type="button" id="setupModeMultiBtn" onclick="setSetupArchitecture('multi')" class="px-3 py-2 rounded-lg text-xs font-semibold transition-all text-ma-muted hover:text-ma-text border border-transparent text-left">
+                <div>Multi-Instance (Per Block)</div>
+                <div class="text-[10px] font-normal text-ma-muted">LED Bar / Matrix / Wash + Pixel Cells</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Total Channel DMX (Single Mode) -->
+          <div id="setupSingleSection">
             <div class="flex items-center justify-between mb-2">
               <label class="text-sm font-medium text-ma-text">
                 Total Channel DMX <span class="text-ma-yellow">*</span>
@@ -425,6 +445,64 @@
             <p class="text-[11px] text-ma-muted mt-2">
               Tip: Memilih <span class="font-mono text-ma-text">2 Ch</span>, <span class="font-mono text-ma-text">7 Ch</span>, <span class="font-mono text-ma-text">16 Ch</span>, atau <span class="font-mono text-ma-text">20 Ch</span> otomatis mengisi susunan awal yang relevan dan tetap bisa diedit penuh di tabel.
             </p>
+          </div>
+
+          <!-- Konfigurasi Multi-Instance (Main Per Block) -->
+          <div id="setupMultiSection" class="hidden space-y-3.5 rounded-xl bg-ma-elevated/60 border border-ma-border p-4">
+            <div class="flex items-center justify-between gap-2">
+              <label class="inline-flex items-center gap-2 text-xs font-medium text-ma-text cursor-pointer select-none">
+                <input id="setupIncludeMain" type="checkbox" checked onchange="updateSetupMultiSummary()" class="w-4 h-4 rounded accent-[#F5B800]" />
+                <span>Sertakan Main Module (Pan/Tilt, Master Dimmer, Control)</span>
+              </label>
+              <span class="text-[11px] font-mono text-ma-yellow">Instance Manager</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div id="setupMainCountWrap">
+                <label class="block text-[11px] font-medium text-ma-muted mb-1">Channel Main Module</label>
+                <input id="setupMainCount" type="number" min="1" max="64" value="8" oninput="updateSetupMultiSummary()" class="w-full h-10 px-3 rounded-lg bg-ma-surface border border-ma-border font-mono text-sm text-ma-text focus:outline-none focus:border-ma-yellow" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-ma-muted mb-1">Pola Block / Cell</label>
+                <select id="setupCellPreset" onchange="handleSetupCellPresetChange(this.value)" class="w-full h-10 px-2.5 rounded-lg bg-ma-surface border border-ma-border text-xs text-ma-text focus:outline-none focus:border-ma-yellow">
+                  <option value="rgb">RGB Cell (3 CH)</option>
+                  <option value="rgbw" selected>RGBW Cell (4 CH)</option>
+                  <option value="rgbwa">RGBWA Cell (5 CH)</option>
+                  <option value="dim">Dimmer Only (1 CH)</option>
+                  <option value="dim_rgb">Dimmer + RGB (4 CH)</option>
+                  <option value="custom">Custom Cell Count</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-ma-muted mb-1">Jumlah Block (Instance)</label>
+                <input id="setupBlockCount" type="number" min="2" max="128" value="4" oninput="updateSetupMultiSummary()" class="w-full h-10 px-3 rounded-lg bg-ma-surface border border-ma-border font-mono text-sm text-ma-text focus:outline-none focus:border-ma-yellow" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+              <div>
+                <label class="block text-[11px] font-medium text-ma-muted mb-1">Channel per Block</label>
+                <input id="setupCellCount" type="number" min="1" max="64" value="4" oninput="updateSetupMultiSummary(true)" class="w-full h-10 px-3 rounded-lg bg-ma-surface border border-ma-border font-mono text-sm text-ma-text focus:outline-none focus:border-ma-yellow" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-ma-muted mb-1">Layout Koordinat X/Y</label>
+                <select id="setupLayoutType" class="w-full h-10 px-2.5 rounded-lg bg-ma-surface border border-ma-border text-xs text-ma-text focus:outline-none focus:border-ma-yellow">
+                  <option value="line_x">Linear Horizontal (X)</option>
+                  <option value="line_y">Linear Vertikal (Y)</option>
+                  <option value="grid">Matrix Grid (2D)</option>
+                  <option value="circle">Lingkaran / Ring</option>
+                </select>
+              </div>
+              <label class="inline-flex items-center gap-2 h-10 px-3 rounded-lg bg-ma-surface border border-ma-border text-xs text-ma-text cursor-pointer select-none">
+                <input id="setupParentToMain" type="checkbox" checked class="w-4 h-4 rounded accent-[#F5B800]" />
+                <span>Parent ke Main</span>
+              </label>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-ma-border/70 text-[11px]">
+              <span class="text-ma-muted">Setiap block memakai 1 definisi Cell Module yang diduplikasi otomatis di Instance Manager.</span>
+              <span id="setupMultiSummary" class="font-mono text-ma-yellow font-semibold">Total: 24 CH (Main 8 + 4×4 Block)</span>
+            </div>
           </div>
         </div>
 
@@ -542,6 +620,22 @@
                   </div>
                   <span class="font-mono text-[10px] text-[#38BDF8] bg-[#0F293A] px-1.5 py-0.5 rounded shrink-0">20 Ch</span>
                 </button>
+                <div class="my-1 border-t border-ma-border/80"></div>
+                <div class="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-ma-yellow">Multi-Instance (Per Block)</div>
+                <button type="button" onclick="applyPresetTemplate('ledbar8_rgb')" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-ma-elevated transition-colors flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-xs font-medium text-ma-text">LED Bar 8× RGB Pixel (24 Ch)</div>
+                    <div class="text-[11px] text-ma-muted truncate">8 Instance block RGB linear horizontal tanpa Main Module</div>
+                  </div>
+                  <span class="font-mono text-[10px] text-ma-yellow bg-ma-yellow/10 px-1.5 py-0.5 rounded shrink-0">8×3 Ch</span>
+                </button>
+                <button type="button" onclick="applyPresetTemplate('wash4_rgbw')" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-ma-elevated transition-colors flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-xs font-medium text-ma-text">Wash Moving + 4× RGBW Block (28 Ch)</div>
+                    <div class="text-[11px] text-ma-muted truncate">12 Ch Main (Pan/Tilt/Dim/Control) + 4 Cell RGBW Grid 2×2</div>
+                  </div>
+                  <span class="font-mono text-[10px] text-ma-yellow bg-ma-yellow/10 px-1.5 py-0.5 rounded shrink-0">12+4×4</span>
+                </button>
               </div>
             </div>
 
@@ -590,8 +684,36 @@
           </div>
         </div>
 
+        <!-- Module & Instance Manager Bar -->
+        <div id="editorModuleBar" class="mb-4 bg-ma-surface border border-ma-border rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+          <div id="editorModuleTabs" class="flex flex-wrap items-center gap-1.5">
+            <!-- Rendered by JS -->
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label id="editorIncludeMainLabel" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-ma-elevated border border-ma-border text-xs text-ma-text cursor-pointer select-none">
+              <input id="editorIncludeMainCheckbox" type="checkbox" onchange="toggleIncludeMainModule(this.checked)" class="w-3.5 h-3.5 rounded accent-[#F5B800]" />
+              <span>Pakai Main Module</span>
+            </label>
+            <button type="button" id="toggleMultiInstanceBtn" onclick="toggleMultiInstanceMode()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-ma-elevated hover:bg-[#262E3B] border border-ma-border text-xs font-medium text-ma-text transition-colors">
+              <svg class="w-3.5 h-3.5 text-ma-yellow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+              </svg>
+              <span id="toggleMultiInstanceLabel">Mode: Single Module</span>
+            </button>
+          </div>
+        </div>
+
         <!-- Tabel Channel DMX -->
-        <div class="bg-ma-surface border border-ma-border rounded-xl overflow-hidden console-card">
+        <div id="channelTableCard" class="bg-ma-surface border border-ma-border rounded-xl overflow-hidden console-card">
+          <div id="activeModuleBanner" class="hidden px-4 py-2 bg-[#1A1609] border-b border-ma-yellow/25 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span id="activeModuleBannerText" class="text-ma-yellow font-medium">Mengedit Main Module</span>
+            <button type="button" onclick="setEditorTab('instances')" class="text-[11px] font-mono text-ma-yellow hover:underline">
+              Atur Susunan Block di Instance Manager →
+            </button>
+          </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse min-w-[1160px]">
               <thead class="bg-ma-elevated border-b border-ma-border">
@@ -624,6 +746,111 @@
             <span class="text-xs font-mono text-ma-muted">
               Manufacturer: <span id="tableMetaMfg" class="text-ma-text">Generic</span> • Short: <span id="tableMetaShort" class="text-ma-text">BM230</span>
             </span>
+          </div>
+        </div>
+
+        <!-- Instance Manager Panel (Multi-Instance / Main Per Block) -->
+        <div id="instanceManagerPanel" class="hidden space-y-5">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- Controls -->
+            <div class="lg:col-span-7 bg-ma-surface border border-ma-border rounded-xl p-5 console-card space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-semibold text-ma-text flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-ma-yellow"></span>
+                    <span>Instance Manager (Main &amp; Pixel Block Layout)</span>
+                  </h3>
+                  <p class="text-[11px] text-ma-muted mt-0.5">
+                    Di grandMA2, setiap block memanggil <span class="font-mono text-ma-text">Module Cell</span> yang sama dengan offset <span class="font-mono text-ma-text">patch</span> (1-based) dan posisi 3D masing-masing.
+                  </p>
+                </div>
+                <span id="imTotalSummaryBadge" class="text-[11px] font-mono px-2.5 py-1 rounded bg-ma-elevated border border-ma-border text-ma-yellow">
+                  0 Instance • 0 CH
+                </span>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div>
+                  <label class="block text-[11px] font-medium text-ma-muted mb-1">Jumlah Block</label>
+                  <input id="imBlockCount" type="number" min="1" max="128" value="4" class="w-full h-9 px-2.5 rounded-lg bg-ma-elevated border border-ma-border font-mono text-xs text-ma-text focus:outline-none focus:border-ma-yellow" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-ma-muted mb-1">Layout MA 3D</label>
+                  <select id="imLayoutType" onchange="handleImLayoutTypeChange(this.value)" class="w-full h-9 px-2 rounded-lg bg-ma-elevated border border-ma-border text-xs text-ma-text focus:outline-none focus:border-ma-yellow">
+                    <option value="line_x">Linear X</option>
+                    <option value="line_y">Linear Y</option>
+                    <option value="grid">Grid Matrix</option>
+                    <option value="circle">Circle / Ring</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-ma-muted mb-1">Kolom Grid</label>
+                  <input id="imGridCols" type="number" min="1" max="32" value="2" class="w-full h-9 px-2.5 rounded-lg bg-ma-elevated border border-ma-border font-mono text-xs text-ma-text focus:outline-none focus:border-ma-yellow disabled:opacity-40" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-ma-muted mb-1">Jarak / Radius (m)</label>
+                  <input id="imSpacing" type="number" min="0.05" max="10" step="0.05" value="0.20" class="w-full h-9 px-2.5 rounded-lg bg-ma-elevated border border-ma-border font-mono text-xs text-ma-text focus:outline-none focus:border-ma-yellow" />
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-ma-border/80">
+                <label class="inline-flex items-center gap-2 text-xs text-ma-text cursor-pointer select-none">
+                  <input id="imParentToMain" type="checkbox" onchange="toggleImParentToMain(this.checked)" class="w-4 h-4 rounded accent-[#F5B800]" />
+                  <span>Set <span class="font-mono text-ma-yellow">parent_instance="0"</span> (block mengikuti Main Headmover)</span>
+                </label>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="recomputeInstancesFromControls()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-ma-yellow hover:bg-ma-yellowHover text-ma-canvas text-xs font-semibold transition-colors">
+                    Auto-Generate Block &amp; Koordinat
+                  </button>
+                  <button type="button" onclick="addManualInstance()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-ma-elevated hover:bg-[#262E3B] border border-ma-border text-xs font-medium text-ma-text transition-colors">
+                    + Tambah 1 Block
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2D Spatial Preview -->
+            <div class="lg:col-span-5 bg-ma-surface border border-ma-border rounded-xl p-5 console-card">
+              <div class="flex items-center justify-between mb-2">
+                <h4 class="text-xs font-semibold uppercase tracking-wider text-ma-muted">Preview Posisi 2D (X / Y)</h4>
+                <span class="text-[11px] font-mono text-ma-muted">MA 3D Stage View</span>
+              </div>
+              <div id="imSpatialPreview" class="relative h-44 rounded-lg bg-[#0A0D12] border border-ma-border overflow-hidden flex items-center justify-center">
+                <!-- Rendered by JS -->
+              </div>
+              <p class="text-[11px] text-ma-muted mt-2">
+                Klik nilai <span class="font-mono text-ma-text">Patch</span> atau <span class="font-mono text-ma-text">X / Y / Z</span> di tabel bawah untuk fine-tuning manual per instance.
+              </p>
+            </div>
+          </div>
+
+          <!-- Instance Table -->
+          <div class="bg-ma-surface border border-ma-border rounded-xl overflow-hidden console-card">
+            <div class="px-4 py-3 bg-ma-elevated border-b border-ma-border flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-ma-text">Daftar Instance Fixture (<span id="imRowCountLabel" class="font-mono text-ma-yellow">0</span>)</span>
+              <span id="imOverlapStatus" class="text-[11px] font-mono text-ma-success">DMX Patch Rapi</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[920px]">
+                <thead class="bg-ma-canvas/50 border-b border-ma-border text-[11px] font-semibold uppercase tracking-wider text-ma-muted">
+                  <tr class="h-10">
+                    <th class="pl-4 pr-2 w-[92px]">Instance</th>
+                    <th class="px-3 w-[180px]">Module Ref</th>
+                    <th class="px-3 w-[115px]">Patch (CH)</th>
+                    <th class="px-3 w-[135px]">DMX Range</th>
+                    <th class="px-2 w-[95px]">Pos X (m)</th>
+                    <th class="px-2 w-[95px]">Pos Y (m)</th>
+                    <th class="px-2 w-[95px]">Pos Z (m)</th>
+                    <th class="px-3 w-[120px]">Parent</th>
+                    <th class="pl-2 pr-4 w-[80px] text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="instanceTableBody" class="divide-y divide-ma-border/70">
+                  <!-- Rendered by JS -->
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
@@ -1457,8 +1684,21 @@
       fixtureName: '',
       manufacturer: '',
       shortName: '',
+      setupArchitecture: 'single', // 'single' | 'multi'
       setupChannelCount: 16,
       channels: [],
+      instanceConfig: {
+        enabled: false,
+        activeTab: 'main', // 'main' | 'cell' | 'instances'
+        includeMainModule: true,
+        blockCount: 4,
+        layoutType: 'line_x', // 'line_x' | 'line_y' | 'grid' | 'circle'
+        gridCols: 2,
+        spacing: 0.2,
+        parentToMain: true,
+        cellChannels: [],
+        instances: [],
+      },
       generator: {
         version: '3.9.60',
         modeName: 'Standard',
@@ -1691,6 +1931,145 @@
       return list;
     }
 
+    function buildCellPresetChannels(preset = 'rgbw', customCount = 4) {
+      const map = {
+        rgb: ['color_r', 'color_g', 'color_b'],
+        rgbw: ['color_r', 'color_g', 'color_b', 'color_w'],
+        rgbwa: ['color_r', 'color_g', 'color_b', 'color_w', 'color_a'],
+        dim: ['dimmer'],
+        dim_rgb: ['dimmer', 'color_r', 'color_g', 'color_b'],
+      };
+      if (map[preset]) return map[preset].map((k) => makeChannel(k));
+      const fallback = ['color_r', 'color_g', 'color_b', 'color_w', 'dimmer', 'strobe', 'macro', 'control'];
+      const n = Math.max(1, Math.min(64, parseInt(customCount, 10) || 4));
+      return Array.from({ length: n }, (_, i) => makeChannel(fallback[i] || 'dummy'));
+    }
+
+    function ensureCellChannels() {
+      if (!Array.isArray(state.instanceConfig.cellChannels) || state.instanceConfig.cellChannels.length === 0) {
+        state.instanceConfig.cellChannels = buildCellPresetChannels('rgbw', 4);
+      }
+      return state.instanceConfig.cellChannels;
+    }
+
+    function getActiveEditorModuleRole() {
+      if (state.instanceConfig.enabled && state.instanceConfig.activeTab === 'cell') return 'cell';
+      return 'main';
+    }
+
+    function getModuleChannelList(role) {
+      if (role === 'cell') return ensureCellChannels();
+      return state.channels;
+    }
+
+    function getActiveEditorChannels() {
+      return getModuleChannelList(getActiveEditorModuleRole());
+    }
+
+    function areInstancesContiguous() {
+      const list = state.instanceConfig.instances || [];
+      if (!list.length) return true;
+      let expected = 1;
+      for (const inst of list) {
+        const len = Math.max(1, getModuleChannelList(inst.moduleRole).length);
+        if ((parseInt(inst.patch, 10) || 1) !== expected) return false;
+        expected += len;
+      }
+      return true;
+    }
+
+    function repackSequentialInstancePatches() {
+      const list = state.instanceConfig.instances || [];
+      let nextPatch = 1;
+      list.forEach((inst) => {
+        inst.patch = nextPatch;
+        nextPatch += Math.max(1, getModuleChannelList(inst.moduleRole).length);
+      });
+    }
+
+    function computeInstanceCoords(idx, total, layoutType, gridCols, spacing) {
+      const s = Number.isFinite(Number(spacing)) && Number(spacing) > 0 ? Number(spacing) : 0.2;
+      const r2 = (n) => Math.round(n * 100) / 100;
+      if (layoutType === 'line_y') {
+        return { x: 0, y: r2(((total - 1) / 2 - idx) * s), z: 0 };
+      }
+      if (layoutType === 'grid') {
+        const cols = Math.max(1, parseInt(gridCols, 10) || Math.ceil(Math.sqrt(total)));
+        const rows = Math.max(1, Math.ceil(total / cols));
+        const col = idx % cols;
+        const row = Math.floor(idx / cols);
+        return {
+          x: r2((col - (cols - 1) / 2) * s),
+          y: r2(((rows - 1) / 2 - row) * s),
+          z: 0,
+        };
+      }
+      if (layoutType === 'circle') {
+        const angle = (2 * Math.PI * idx) / Math.max(1, total) - Math.PI / 2;
+        return { x: r2(Math.cos(angle) * s), y: r2(Math.sin(angle) * s), z: 0 };
+      }
+      return { x: r2((idx - (total - 1) / 2) * s), y: 0, z: 0 };
+    }
+
+    function autoGenerateInstances() {
+      const cfg = state.instanceConfig;
+      ensureCellChannels();
+      const instances = [];
+      let nextPatch = 1;
+
+      if (cfg.includeMainModule) {
+        if (state.channels.length === 0) {
+          state.channels = buildTemplateRows('auto', 8);
+        }
+        instances.push({
+          moduleRole: 'main',
+          patch: 1,
+          x: 0,
+          y: 0,
+          z: 0,
+          parentInstance: null,
+        });
+        nextPatch += state.channels.length;
+      }
+
+      const blockCount = Math.max(1, Math.min(128, parseInt(cfg.blockCount, 10) || 4));
+      cfg.blockCount = blockCount;
+      const cellLen = Math.max(1, cfg.cellChannels.length);
+      const parentRef = cfg.includeMainModule && cfg.parentToMain ? 0 : null;
+
+      for (let i = 0; i < blockCount; i++) {
+        const pos = computeInstanceCoords(i, blockCount, cfg.layoutType, cfg.gridCols, cfg.spacing);
+        instances.push({
+          moduleRole: 'cell',
+          patch: nextPatch,
+          x: pos.x,
+          y: pos.y,
+          z: pos.z,
+          parentInstance: parentRef,
+        });
+        nextPatch += cellLen;
+      }
+
+      cfg.instances = instances;
+    }
+
+    function getTotalDmxFootprint() {
+      if (!state.instanceConfig.enabled) return state.channels.length;
+      const list = state.instanceConfig.instances || [];
+      if (!list.length) {
+        const mainLen = state.instanceConfig.includeMainModule ? state.channels.length : 0;
+        return mainLen + (state.instanceConfig.blockCount || 1) * ensureCellChannels().length;
+      }
+      let maxEnd = 0;
+      list.forEach((inst) => {
+        const start = Math.max(1, parseInt(inst.patch, 10) || 1);
+        const len = Math.max(1, getModuleChannelList(inst.moduleRole).length);
+        const end = start + len - 1;
+        if (end > maxEnd) maxEnd = end;
+      });
+      return maxEnd;
+    }
+
     function getAutoFilename() {
       const mfg = slugify(state.manufacturer);
       const name = slugify(state.fixtureName);
@@ -1718,7 +2097,10 @@
       const activeIdx = steps.findIndex((s) => s.id === activeView);
 
       document.getElementById('stepperFixtureTitle').textContent = state.fixtureName || 'Untitled Fixture';
-      document.getElementById('stepperChPill').textContent = `${state.channels.length} CH`;
+      const foot = getTotalDmxFootprint();
+      document.getElementById('stepperChPill').textContent = state.instanceConfig.enabled
+        ? `${foot} CH (${state.instanceConfig.instances.length} Inst)`
+        : `${state.channels.length} CH`;
 
       const listEl = document.getElementById('stepperList');
       listEl.innerHTML = steps.map((step, idx) => {
@@ -1809,6 +2191,74 @@
       }).join('');
     }
 
+    function setSetupArchitecture(arch) {
+      state.setupArchitecture = arch === 'multi' ? 'multi' : 'single';
+      const isMulti = state.setupArchitecture === 'multi';
+      const singleBtn = document.getElementById('setupModeSingleBtn');
+      const multiBtn = document.getElementById('setupModeMultiBtn');
+      const singleSec = document.getElementById('setupSingleSection');
+      const multiSec = document.getElementById('setupMultiSection');
+
+      if (singleBtn) {
+        singleBtn.className = isMulti
+          ? 'px-3 py-2 rounded-lg text-xs font-semibold transition-all text-ma-muted hover:text-ma-text border border-transparent text-left'
+          : 'px-3 py-2 rounded-lg text-xs font-semibold transition-all bg-ma-surface text-ma-yellow border border-ma-yellow/40 shadow-sm text-left';
+      }
+      if (multiBtn) {
+        multiBtn.className = isMulti
+          ? 'px-3 py-2 rounded-lg text-xs font-semibold transition-all bg-ma-surface text-ma-yellow border border-ma-yellow/40 shadow-sm text-left'
+          : 'px-3 py-2 rounded-lg text-xs font-semibold transition-all text-ma-muted hover:text-ma-text border border-transparent text-left';
+      }
+      if (singleSec) singleSec.classList.toggle('hidden', isMulti);
+      if (multiSec) multiSec.classList.toggle('hidden', !isMulti);
+      updateSetupMultiSummary();
+    }
+
+    function handleSetupCellPresetChange(preset) {
+      const presetCounts = { rgb: 3, rgbw: 4, rgbwa: 5, dim: 1, dim_rgb: 4 };
+      const cellCountEl = document.getElementById('setupCellCount');
+      if (presetCounts[preset] && cellCountEl) {
+        cellCountEl.value = presetCounts[preset];
+      }
+      updateSetupMultiSummary();
+    }
+
+    function updateSetupMultiSummary(fromCustomCellCount = false) {
+      if (fromCustomCellCount) {
+        const presetEl = document.getElementById('setupCellPreset');
+        if (presetEl) presetEl.value = 'custom';
+      }
+      const includeMain = document.getElementById('setupIncludeMain')?.checked ?? true;
+      const mainCount = includeMain ? Math.max(1, Math.min(64, parseInt(document.getElementById('setupMainCount')?.value, 10) || 8)) : 0;
+      const cellCount = Math.max(1, Math.min(64, parseInt(document.getElementById('setupCellCount')?.value, 10) || 4));
+      const blockCount = Math.max(1, Math.min(128, parseInt(document.getElementById('setupBlockCount')?.value, 10) || 4));
+      const total = mainCount + cellCount * blockCount;
+
+      const mainWrap = document.getElementById('setupMainCountWrap');
+      if (mainWrap) mainWrap.classList.toggle('opacity-45', !includeMain);
+      const mainInput = document.getElementById('setupMainCount');
+      if (mainInput) mainInput.disabled = !includeMain;
+      const parentChk = document.getElementById('setupParentToMain');
+      if (parentChk) {
+        parentChk.disabled = !includeMain;
+        if (!includeMain) parentChk.checked = false;
+      }
+
+      const sumEl = document.getElementById('setupMultiSummary');
+      if (sumEl) {
+        sumEl.textContent = includeMain
+          ? `Total: ${total} CH (Main ${mainCount} + ${blockCount}×${cellCount} Block)`
+          : `Total: ${total} CH (${blockCount}×${cellCount} Block tanpa Main)`;
+      }
+
+      const ctaEl = document.getElementById('setupCtaLabel');
+      if (ctaEl) {
+        ctaEl.textContent = state.setupArchitecture === 'multi'
+          ? `Buat Multi-Instance Fixture (${total} CH)`
+          : `Buat Tabel Channel (${state.setupChannelCount} Baris)`;
+      }
+    }
+
     function syncSetupInputs() {
       const nameEl = document.getElementById('setupFixtureName');
       const mfgEl = document.getElementById('setupManufacturer');
@@ -1820,7 +2270,10 @@
       if (mfgEl) mfgEl.value = state.manufacturer;
       if (shortEl) shortEl.value = state.shortName;
       if (countEl) countEl.value = state.setupChannelCount;
-      if (ctaEl) ctaEl.textContent = `Buat Tabel Channel (${state.setupChannelCount} Baris)`;
+      setSetupArchitecture(state.setupArchitecture || 'single');
+      if (ctaEl && state.setupArchitecture !== 'multi') {
+        ctaEl.textContent = `Buat Tabel Channel (${state.setupChannelCount} Baris)`;
+      }
     }
 
     function selectSetupPreset(num) {
@@ -1868,15 +2321,48 @@
 
       const mfgRaw = (document.getElementById('setupManufacturer')?.value || '').trim();
       const shortRaw = (document.getElementById('setupShortName')?.value || '').trim();
-      const countRaw = parseInt(document.getElementById('setupChannelCount')?.value, 10);
-      const targetCount = isNaN(countRaw) ? 7 : Math.max(1, Math.min(512, countRaw));
 
       state.fixtureName = nameRaw;
       state.manufacturer = mfgRaw || 'Generic';
       state.shortName = (shortRaw || nameRaw.replace(/[^a-zA-Z0-9]/g, '').slice(0, 6) || 'FIX1').toUpperCase();
+      state.generator.customFilename = '';
+
+      if (state.setupArchitecture === 'multi') {
+        const includeMain = document.getElementById('setupIncludeMain')?.checked ?? true;
+        const mainCount = Math.max(1, Math.min(64, parseInt(document.getElementById('setupMainCount')?.value, 10) || 8));
+        const cellPreset = document.getElementById('setupCellPreset')?.value || 'rgbw';
+        const cellCount = Math.max(1, Math.min(64, parseInt(document.getElementById('setupCellCount')?.value, 10) || 4));
+        const blockCount = Math.max(1, Math.min(128, parseInt(document.getElementById('setupBlockCount')?.value, 10) || 4));
+        const layoutType = document.getElementById('setupLayoutType')?.value || 'line_x';
+        const parentToMain = includeMain && (document.getElementById('setupParentToMain')?.checked ?? true);
+
+        state.channels = includeMain ? buildTemplateRows('auto', mainCount) : buildTemplateRows('auto', 8);
+        state.instanceConfig.enabled = true;
+        state.instanceConfig.includeMainModule = includeMain;
+        state.instanceConfig.blockCount = blockCount;
+        state.instanceConfig.layoutType = layoutType;
+        state.instanceConfig.gridCols = Math.max(1, Math.ceil(Math.sqrt(blockCount)));
+        state.instanceConfig.spacing = 0.2;
+        state.instanceConfig.parentToMain = parentToMain;
+        state.instanceConfig.cellChannels = buildCellPresetChannels(cellPreset, cellCount);
+        state.instanceConfig.activeTab = 'instances';
+        autoGenerateInstances();
+
+        const footprint = getTotalDmxFootprint();
+        state.setupChannelCount = footprint;
+        state.generator.modeName = `${footprint}Ch Multi`;
+        navigateTo('editor');
+        showToast(`Multi-Instance "${state.fixtureName}" (${footprint} CH, ${state.instanceConfig.instances.length} Instance) berhasil dibuat`, 'success');
+        return;
+      }
+
+      const countRaw = parseInt(document.getElementById('setupChannelCount')?.value, 10);
+      const targetCount = isNaN(countRaw) ? 7 : Math.max(1, Math.min(512, countRaw));
+      state.instanceConfig.enabled = false;
+      state.instanceConfig.activeTab = 'main';
+      state.instanceConfig.instances = [];
       state.setupChannelCount = targetCount;
       state.generator.modeName = `${targetCount}Ch Mode`;
-      state.generator.customFilename = '';
 
       // Generate baris tabel otomatis sesuai jumlah channel yang dipilih
       state.channels = buildTemplateRows('auto', targetCount);
@@ -1888,23 +2374,20 @@
     /* =====================================================================
        SCREEN 03: CHANNEL TABLE EDITOR & VALIDATION
        ===================================================================== */
-    function getValidation() {
-      const totalCh = state.channels.length;
-      const hasName = Boolean((state.fixtureName || '').trim());
-      const hasRows = totalCh >= 1;
-
+    function validateChannelList(list) {
+      const len = list.length;
       let dmxErrorCount = 0;
       let fineErrorCount = 0;
       const usedFineTargets = new Set();
 
-      state.channels.forEach((ch, idx) => {
+      list.forEach((ch, idx) => {
         const chNum = idx + 1;
         if (!isValidDmx(ch.defaultVal)) dmxErrorCount++;
         if (!isValidDmx(ch.highlightVal)) dmxErrorCount++;
 
         if (ch.is16Bit) {
           const fineNum = parseInt(ch.fineCh, 10);
-          if (!Number.isInteger(fineNum) || fineNum < 1 || fineNum > totalCh || fineNum === chNum || usedFineTargets.has(fineNum)) {
+          if (!Number.isInteger(fineNum) || fineNum < 1 || fineNum > len || fineNum === chNum || usedFineTargets.has(fineNum)) {
             fineErrorCount++;
           } else {
             usedFineTargets.add(fineNum);
@@ -1912,22 +2395,105 @@
         }
       });
 
+      return { dmxErrorCount, fineErrorCount };
+    }
+
+    function analyzeInstanceDmxCollisions() {
+      const list = state.instanceConfig.instances || [];
+      const ownerByCh = new Map();
+      const collidingIndices = new Set();
+      let invalidPatchCount = 0;
+      let overlapCount = 0;
+      let maxEnd = 0;
+
+      list.forEach((inst, instIdx) => {
+        const patch = parseInt(inst.patch, 10);
+        const modLen = Math.max(1, getModuleChannelList(inst.moduleRole).length);
+        if (!Number.isInteger(patch) || patch < 1) {
+          invalidPatchCount++;
+          collidingIndices.add(instIdx);
+          return;
+        }
+        const end = patch + modLen - 1;
+        if (end > maxEnd) maxEnd = end;
+        for (let c = patch; c <= end; c++) {
+          if (ownerByCh.has(c)) {
+            overlapCount++;
+            collidingIndices.add(instIdx);
+            collidingIndices.add(ownerByCh.get(c));
+          } else {
+            ownerByCh.set(c, instIdx);
+          }
+        }
+      });
+
+      return { invalidPatchCount, overlapCount, collidingIndices, footprint: maxEnd };
+    }
+
+    function getValidation() {
+      const cfg = state.instanceConfig;
+      const isMulti = Boolean(cfg && cfg.enabled);
+      const hasName = Boolean((state.fixtureName || '').trim());
+
+      if (!isMulti) {
+        const totalCh = state.channels.length;
+        const hasRows = totalCh >= 1;
+        const { dmxErrorCount, fineErrorCount } = validateChannelList(state.channels);
+        const dmxOk = dmxErrorCount === 0;
+        const fineOk = fineErrorCount === 0;
+        const checks = [hasName, hasRows, dmxOk, fineOk];
+        const passed = checks.filter(Boolean).length;
+        return {
+          isValid: passed === checks.length,
+          passed,
+          totalChecks: checks.length,
+          isMulti: false,
+          totalCh,
+          footprint: totalCh,
+          instanceCount: 1,
+          hasName,
+          hasRows,
+          dmxOk,
+          fineOk,
+          instancesOk: true,
+          dmxErrorCount,
+          fineErrorCount,
+          overlapCount: 0,
+          invalidPatchCount: 0,
+        };
+      }
+
+      const cellList = ensureCellChannels();
+      const hasRows = (!cfg.includeMainModule || state.channels.length >= 1) && cellList.length >= 1;
+      const mainRes = cfg.includeMainModule ? validateChannelList(state.channels) : { dmxErrorCount: 0, fineErrorCount: 0 };
+      const cellRes = validateChannelList(cellList);
+      const dmxErrorCount = mainRes.dmxErrorCount + cellRes.dmxErrorCount;
+      const fineErrorCount = mainRes.fineErrorCount + cellRes.fineErrorCount;
+      const instAnalysis = analyzeInstanceDmxCollisions();
+      const instanceCount = cfg.instances.length;
+      const instancesOk = instanceCount >= 1 && instAnalysis.invalidPatchCount === 0 && instAnalysis.overlapCount === 0;
       const dmxOk = dmxErrorCount === 0;
       const fineOk = fineErrorCount === 0;
-      const passed = [hasName, hasRows, dmxOk, fineOk].filter(Boolean).length;
-      const isValid = passed === 4;
+      const checks = [hasName, hasRows, dmxOk, fineOk, instancesOk];
+      const passed = checks.filter(Boolean).length;
 
       return {
-        isValid,
+        isValid: passed === checks.length,
         passed,
-        totalCh,
-        footprint: totalCh,
+        totalChecks: checks.length,
+        isMulti: true,
+        totalCh: getTotalDmxFootprint(),
+        footprint: getTotalDmxFootprint(),
+        instanceCount,
         hasName,
         hasRows,
         dmxOk,
         fineOk,
+        instancesOk,
         dmxErrorCount,
         fineErrorCount,
+        overlapCount: instAnalysis.overlapCount,
+        invalidPatchCount: instAnalysis.invalidPatchCount,
       };
     }
 
@@ -1942,17 +2508,20 @@
       const v = getValidation();
       const pill = document.getElementById('editorValidationPill');
       const mobilePill = document.getElementById('editorValidationMobile');
+      const label = v.isMulti ? `${v.footprint} CH (${v.instanceCount} Inst)` : `${v.totalCh} Channel`;
 
       if (pill) {
         if (v.isValid) {
           pill.className = 'hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#0F291A] border border-ma-success/30 text-xs font-medium text-ma-success';
-          pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-ma-success"></span><span>Valid — ${v.totalCh} Channel siap export</span>`;
+          pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-ma-success"></span><span>Valid — ${label} siap export</span>`;
         } else {
           const reason = !v.hasName
             ? 'Nama fixture kosong'
             : !v.dmxOk
             ? `${v.dmxErrorCount} nilai DMX di luar 0–255`
-            : `${v.fineErrorCount} konflik channel Fine 16-bit`;
+            : !v.fineOk
+            ? `${v.fineErrorCount} konflik channel Fine 16-bit`
+            : 'Konflik / Patch Instance DMX invalid';
           pill.className = 'hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#2B1215] border border-ma-error/40 text-xs font-medium text-[#FCA5A5]';
           pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-ma-error"></span><span>Periksa: ${reason}</span>`;
         }
@@ -1960,9 +2529,353 @@
 
       if (mobilePill) {
         mobilePill.innerHTML = v.isValid
-          ? `<span class="text-ma-success font-medium">● Valid — ${v.totalCh} CH siap export</span><span class="font-mono text-ma-muted">Footprint 1–${v.totalCh}</span>`
-          : `<span class="text-[#FCA5A5] font-medium">● Ada error pada nilai DMX / Fine 16-bit</span><span class="font-mono text-ma-muted">1–${v.totalCh}</span>`;
+          ? `<span class="text-ma-success font-medium">● Valid — ${label} siap export</span><span class="font-mono text-ma-muted">Footprint 1–${v.footprint}</span>`
+          : `<span class="text-[#FCA5A5] font-medium">● Ada error pada nilai DMX / Fine / Instance</span><span class="font-mono text-ma-muted">1–${v.footprint}</span>`;
       }
+    }
+
+    function toggleMultiInstanceMode() {
+      const cfg = state.instanceConfig;
+      cfg.enabled = !cfg.enabled;
+      if (cfg.enabled) {
+        ensureCellChannels();
+        if (!cfg.instances || cfg.instances.length === 0) {
+          autoGenerateInstances();
+        }
+        cfg.activeTab = 'instances';
+        showToast('Mode Multi-Instance (Main & Per Block) diaktifkan', 'success');
+      } else {
+        cfg.activeTab = 'main';
+        showToast('Kembali ke mode Single Module', 'info');
+      }
+      renderStepper('editor');
+      renderEditor();
+    }
+
+    function toggleIncludeMainModule(checked) {
+      const cfg = state.instanceConfig;
+      cfg.includeMainModule = Boolean(checked);
+      if (!cfg.includeMainModule && cfg.activeTab === 'main') {
+        cfg.activeTab = 'cell';
+      }
+      if (!cfg.includeMainModule) {
+        cfg.parentToMain = false;
+      }
+      autoGenerateInstances();
+      renderStepper('editor');
+      renderEditor();
+    }
+
+    function setEditorTab(tab) {
+      if (!state.instanceConfig.enabled) return;
+      if (tab === 'main' && !state.instanceConfig.includeMainModule) {
+        state.instanceConfig.activeTab = 'cell';
+      } else {
+        state.instanceConfig.activeTab = ['main', 'cell', 'instances'].includes(tab) ? tab : 'cell';
+      }
+      closeAttrPopover();
+      renderEditor();
+    }
+
+    function handleImLayoutTypeChange(val) {
+      state.instanceConfig.layoutType = val;
+      const colsEl = document.getElementById('imGridCols');
+      if (colsEl) colsEl.disabled = val !== 'grid';
+    }
+
+    function toggleImParentToMain(checked) {
+      state.instanceConfig.parentToMain = Boolean(checked);
+      const parentVal = checked && state.instanceConfig.includeMainModule ? 0 : null;
+      state.instanceConfig.instances.forEach((inst) => {
+        if (inst.moduleRole === 'cell') inst.parentInstance = parentVal;
+      });
+      renderInstanceManager();
+    }
+
+    function recomputeInstancesFromControls() {
+      const cfg = state.instanceConfig;
+      cfg.blockCount = Math.max(1, Math.min(128, parseInt(document.getElementById('imBlockCount')?.value, 10) || cfg.blockCount));
+      cfg.layoutType = document.getElementById('imLayoutType')?.value || cfg.layoutType;
+      cfg.gridCols = Math.max(1, Math.min(32, parseInt(document.getElementById('imGridCols')?.value, 10) || cfg.gridCols || 2));
+      cfg.spacing = Math.max(0.05, Math.min(10, parseFloat(document.getElementById('imSpacing')?.value) || 0.2));
+      cfg.parentToMain = cfg.includeMainModule && (document.getElementById('imParentToMain')?.checked ?? cfg.parentToMain);
+      autoGenerateInstances();
+      renderStepper('editor');
+      renderEditor();
+      showToast(`${cfg.instances.length} Instance & koordinat 3D berhasil disusun ulang`, 'success');
+    }
+
+    function addManualInstance() {
+      const cfg = state.instanceConfig;
+      const footprint = getTotalDmxFootprint();
+      const nextPatch = footprint + 1;
+      const cellCountNow = cfg.instances.filter((i) => i.moduleRole === 'cell').length;
+      const pos = computeInstanceCoords(cellCountNow, cellCountNow + 1, cfg.layoutType, cfg.gridCols, cfg.spacing);
+      cfg.instances.push({
+        moduleRole: 'cell',
+        patch: nextPatch,
+        x: pos.x,
+        y: pos.y,
+        z: 0,
+        parentInstance: cfg.includeMainModule && cfg.parentToMain ? 0 : null,
+      });
+      cfg.blockCount = cfg.instances.filter((i) => i.moduleRole === 'cell').length;
+      renderStepper('editor');
+      renderEditor();
+      showToast(`Instance #${cfg.instances.length - 1} ditambahkan di DMX ${nextPatch}`, 'info');
+    }
+
+    function duplicateInstanceRow(idx) {
+      const cfg = state.instanceConfig;
+      const src = cfg.instances[idx];
+      if (!src) return;
+      const nextPatch = getTotalDmxFootprint() + 1;
+      cfg.instances.splice(idx + 1, 0, {
+        moduleRole: src.moduleRole,
+        patch: nextPatch,
+        x: Math.round(((Number(src.x) || 0) + (cfg.spacing || 0.2)) * 100) / 100,
+        y: Number(src.y) || 0,
+        z: Number(src.z) || 0,
+        parentInstance: src.parentInstance,
+      });
+      cfg.blockCount = cfg.instances.filter((i) => i.moduleRole === 'cell').length;
+      renderStepper('editor');
+      renderEditor();
+    }
+
+    function deleteInstanceRow(idx) {
+      const cfg = state.instanceConfig;
+      if (cfg.instances.length <= 1) {
+        showToast('Minimal harus ada 1 Instance', 'error');
+        return;
+      }
+      cfg.instances.splice(idx, 1);
+      cfg.blockCount = cfg.instances.filter((i) => i.moduleRole === 'cell').length;
+      renderStepper('editor');
+      renderEditor();
+    }
+
+    function updateInstanceField(idx, field, val) {
+      const inst = state.instanceConfig.instances[idx];
+      if (!inst) return;
+      if (field === 'moduleRole') {
+        inst.moduleRole = val === 'main' && state.instanceConfig.includeMainModule ? 'main' : 'cell';
+      } else if (field === 'patch') {
+        inst.patch = val === '' ? '' : parseInt(val, 10);
+      } else if (field === 'parentInstance') {
+        inst.parentInstance = val === '' ? null : parseInt(val, 10);
+      } else {
+        inst[field] = val === '' ? 0 : parseFloat(val);
+      }
+      renderInstanceManager(false);
+      renderStepper('editor');
+      updateValidationBadges();
+    }
+
+    function renderModuleBar() {
+      const cfg = state.instanceConfig;
+      const tabsEl = document.getElementById('editorModuleTabs');
+      const includeWrap = document.getElementById('editorIncludeMainLabel');
+      const includeChk = document.getElementById('editorIncludeMainCheckbox');
+      const toggleLabel = document.getElementById('toggleMultiInstanceLabel');
+      const toggleBtn = document.getElementById('toggleMultiInstanceBtn');
+      const banner = document.getElementById('activeModuleBanner');
+      const bannerText = document.getElementById('activeModuleBannerText');
+
+      if (toggleLabel) {
+        toggleLabel.textContent = cfg.enabled ? 'Mode: Multi-Instance ON' : 'Aktifkan Multi-Instance / Per Block';
+      }
+      if (toggleBtn) {
+        toggleBtn.className = cfg.enabled
+          ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#3B2F0B] hover:bg-[#4B3B0F] border border-ma-yellow/60 text-xs font-semibold text-ma-yellow transition-colors'
+          : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-ma-elevated hover:bg-[#262E3B] border border-ma-border text-xs font-medium text-ma-text transition-colors';
+      }
+
+      if (includeWrap && includeChk) {
+        includeWrap.classList.toggle('hidden', !cfg.enabled);
+        includeChk.checked = cfg.includeMainModule;
+      }
+
+      if (tabsEl) {
+        if (!cfg.enabled) {
+          tabsEl.innerHTML = `
+            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-ma-elevated border border-ma-border text-xs font-medium text-ma-text">
+              <span class="w-2 h-2 rounded-full bg-ma-yellow"></span>
+              <span>Main Module (${state.channels.length} CH)</span>
+            </span>
+            <span class="text-[11px] text-ma-muted">Gunakan Multi-Instance jika fixture memakai block/cell berulang (LED Bar, Matrix, Wash Ring).</span>
+          `;
+        } else {
+          const tabs = [];
+          if (cfg.includeMainModule) {
+            tabs.push({ id: 'main', label: `Main Module (${state.channels.length} CH)` });
+          }
+          tabs.push({ id: 'cell', label: `Block / Cell Module (${ensureCellChannels().length} CH)` });
+          tabs.push({ id: 'instances', label: `Instance Manager (${cfg.instances.length} Inst)` });
+          tabsEl.innerHTML = tabs.map((t) => {
+            const active = cfg.activeTab === t.id;
+            return `
+              <button type="button" onclick="setEditorTab('${t.id}')"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all border ${
+                  active
+                    ? 'bg-[#3B2F0B] border-ma-yellow text-ma-yellow shadow-sm'
+                    : 'bg-ma-elevated border-ma-border text-ma-muted hover:text-ma-text'
+                }">
+                ${t.label}
+              </button>
+            `;
+          }).join('');
+        }
+      }
+
+      if (banner && bannerText) {
+        banner.classList.toggle('hidden', !cfg.enabled || cfg.activeTab === 'instances');
+        if (cfg.enabled && cfg.activeTab !== 'instances') {
+          bannerText.textContent = cfg.activeTab === 'cell'
+            ? `Mengedit Block / Cell Module (${ensureCellChannels().length} CH per block) — otomatis diulang oleh setiap Block Instance.`
+            : `Mengedit Main Module (${state.channels.length} CH global) — dipakai oleh Instance #0.`;
+        }
+      }
+    }
+
+    function renderInstanceSpatialPreview(analysis) {
+      const box = document.getElementById('imSpatialPreview');
+      if (!box) return;
+      const list = state.instanceConfig.instances || [];
+      if (!list.length) {
+        box.innerHTML = `<span class="text-xs text-ma-muted">Belum ada instance</span>`;
+        return;
+      }
+
+      const xs = list.map((i) => Number(i.x) || 0);
+      const ys = list.map((i) => Number(i.y) || 0);
+      const minX = Math.min(...xs, -0.2);
+      const maxX = Math.max(...xs, 0.2);
+      const minY = Math.min(...ys, -0.2);
+      const maxY = Math.max(...ys, 0.2);
+      const spanX = Math.max(0.4, maxX - minX);
+      const spanY = Math.max(0.4, maxY - minY);
+
+      box.innerHTML = list.map((inst, idx) => {
+        const nx = 14 + (((Number(inst.x) || 0) - minX) / spanX) * 72;
+        const ny = 82 - (((Number(inst.y) || 0) - minY) / spanY) * 64;
+        const isMain = inst.moduleRole === 'main';
+        const isCollide = analysis.collidingIndices.has(idx);
+        const start = parseInt(inst.patch, 10) || 1;
+        const len = getModuleChannelList(inst.moduleRole).length;
+        const cls = isCollide
+          ? 'bg-[#2B1215] border-ma-error text-[#FCA5A5]'
+          : isMain
+          ? 'bg-[#0F293A]/90 border-[#38BDF8] text-[#38BDF8]'
+          : 'bg-[#3B2F0B]/90 border-ma-yellow text-ma-yellow';
+
+        return `
+          <div title="Instance #${idx} (${inst.moduleRole.toUpperCase()}) • DMX ${start}–${start + len - 1} • X:${inst.x} Y:${inst.y}"
+            style="left:${nx}%;top:${ny}%;transform:translate(-50%,-50%);"
+            class="absolute px-1.5 py-0.5 rounded border text-[10px] font-mono font-semibold shadow-sm whitespace-nowrap ${cls}">
+            ${isMain ? 'MAIN' : `B${idx}`} <span class="opacity-75">${start}..${start + len - 1}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderInstanceManager(syncInputs = true) {
+      const cfg = state.instanceConfig;
+      const analysis = analyzeInstanceDmxCollisions();
+      const footprint = getTotalDmxFootprint();
+
+      if (syncInputs) {
+        const blockEl = document.getElementById('imBlockCount');
+        const layoutEl = document.getElementById('imLayoutType');
+        const colsEl = document.getElementById('imGridCols');
+        const spacingEl = document.getElementById('imSpacing');
+        const parentEl = document.getElementById('imParentToMain');
+        if (blockEl) blockEl.value = cfg.blockCount;
+        if (layoutEl) layoutEl.value = cfg.layoutType;
+        if (colsEl) {
+          colsEl.value = cfg.gridCols || 2;
+          colsEl.disabled = cfg.layoutType !== 'grid';
+        }
+        if (spacingEl) spacingEl.value = cfg.spacing || 0.2;
+        if (parentEl) {
+          parentEl.checked = cfg.includeMainModule && cfg.parentToMain;
+          parentEl.disabled = !cfg.includeMainModule;
+        }
+      }
+
+      const badge = document.getElementById('imTotalSummaryBadge');
+      if (badge) badge.textContent = `${cfg.instances.length} Instance • ${footprint} CH`;
+      const rowCountEl = document.getElementById('imRowCountLabel');
+      if (rowCountEl) rowCountEl.textContent = cfg.instances.length;
+      const overlapEl = document.getElementById('imOverlapStatus');
+      if (overlapEl) {
+        if (analysis.overlapCount > 0 || analysis.invalidPatchCount > 0) {
+          overlapEl.className = 'text-[11px] font-mono text-[#FCA5A5] font-semibold';
+          overlapEl.textContent = `⚠ Konflik DMX (${analysis.overlapCount} overlap, ${analysis.invalidPatchCount} invalid patch)`;
+        } else {
+          overlapEl.className = 'text-[11px] font-mono text-ma-success';
+          overlapEl.textContent = `● DMX Patch Rapi (Footprint 1 – ${footprint})`;
+        }
+      }
+
+      const tbody = document.getElementById('instanceTableBody');
+      if (tbody) {
+        tbody.innerHTML = cfg.instances.map((inst, idx) => {
+          const isMain = inst.moduleRole === 'main';
+          const modLen = getModuleChannelList(inst.moduleRole).length;
+          const start = parseInt(inst.patch, 10);
+          const validPatch = Number.isInteger(start) && start >= 1;
+          const end = validPatch ? start + modLen - 1 : '?';
+          const isCollide = analysis.collidingIndices.has(idx);
+          const rowCls = isCollide ? 'bg-[#2B1215]/45' : 'hover:bg-ma-elevated/50';
+
+          return `
+            <tr class="h-12 ${rowCls} transition-colors">
+              <td class="pl-4 pr-2 font-mono text-xs font-semibold text-ma-text">#${idx}</td>
+              <td class="px-3">
+                <select onchange="updateInstanceField(${idx}, 'moduleRole', this.value)"
+                  class="w-full h-8 px-2 rounded-lg bg-ma-canvas border border-ma-border text-xs ${isMain ? 'text-[#38BDF8]' : 'text-ma-yellow'} font-medium focus:outline-none focus:border-ma-yellow">
+                  ${cfg.includeMainModule ? `<option value="main" ${isMain ? 'selected' : ''}>Main Module (${state.channels.length} CH)</option>` : ''}
+                  <option value="cell" ${!isMain ? 'selected' : ''}>Block / Cell (${ensureCellChannels().length} CH)</option>
+                </select>
+              </td>
+              <td class="px-3">
+                <input type="number" min="1" max="512" value="${inst.patch}"
+                  oninput="updateInstanceField(${idx}, 'patch', this.value)"
+                  class="w-20 h-8 px-2 rounded-lg bg-ma-canvas border ${isCollide || !validPatch ? 'border-ma-error text-[#FCA5A5]' : 'border-ma-border text-ma-text focus:border-ma-yellow'} font-mono text-xs text-center focus:outline-none" />
+              </td>
+              <td class="px-3 font-mono text-xs ${isCollide ? 'text-[#FCA5A5] font-semibold' : 'text-ma-muted'}">
+                ${validPatch ? `${start} – ${end} (${modLen} CH)` : 'Invalid'}
+              </td>
+              <td class="px-2">
+                <input type="number" step="0.05" value="${inst.x}" oninput="updateInstanceField(${idx}, 'x', this.value)"
+                  class="w-20 h-8 px-2 rounded-lg bg-ma-canvas border border-ma-border font-mono text-xs text-ma-text text-center focus:outline-none focus:border-ma-yellow" />
+              </td>
+              <td class="px-2">
+                <input type="number" step="0.05" value="${inst.y}" oninput="updateInstanceField(${idx}, 'y', this.value)"
+                  class="w-20 h-8 px-2 rounded-lg bg-ma-canvas border border-ma-border font-mono text-xs text-ma-text text-center focus:outline-none focus:border-ma-yellow" />
+              </td>
+              <td class="px-2">
+                <input type="number" step="0.05" value="${inst.z}" oninput="updateInstanceField(${idx}, 'z', this.value)"
+                  class="w-20 h-8 px-2 rounded-lg bg-ma-canvas border border-ma-border font-mono text-xs text-ma-text text-center focus:outline-none focus:border-ma-yellow" />
+              </td>
+              <td class="px-3">
+                <input type="number" min="0" value="${inst.parentInstance ?? ''}" placeholder="-"
+                  oninput="updateInstanceField(${idx}, 'parentInstance', this.value)"
+                  class="w-20 h-8 px-2 rounded-lg bg-ma-canvas border border-ma-border font-mono text-xs text-ma-text text-center focus:outline-none focus:border-ma-yellow" />
+              </td>
+              <td class="pl-2 pr-4 text-right">
+                <div class="inline-flex items-center gap-1">
+                  <button type="button" onclick="duplicateInstanceRow(${idx})" title="Duplikat instance" class="w-7 h-7 rounded hover:bg-ma-elevated text-ma-muted hover:text-ma-text inline-flex items-center justify-center">+</button>
+                  <button type="button" onclick="deleteInstanceRow(${idx})" title="Hapus instance" class="w-7 h-7 rounded hover:bg-[#2B1215] text-ma-muted hover:text-ma-error inline-flex items-center justify-center">×</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      renderInstanceSpatialPreview(analysis);
     }
 
     function renderEditor() {
@@ -1971,26 +2884,53 @@
         nameInput.value = state.fixtureName;
       }
 
-      const total = state.channels.length;
-      document.getElementById('editorChBadge').textContent = `${total} CH`;
-      document.getElementById('stepperChPill').textContent = `${total} CH`;
-      document.getElementById('nextChLabel').textContent = pad2(total + 1);
+      const cfg = state.instanceConfig;
+      if (cfg.enabled && cfg.activeTab === 'main' && !cfg.includeMainModule) {
+        cfg.activeTab = 'cell';
+      }
+
+      const activeList = getActiveEditorChannels();
+      const totalActive = activeList.length;
+      const footprint = getTotalDmxFootprint();
+
+      document.getElementById('editorChBadge').textContent = cfg.enabled
+        ? `${footprint} CH (${cfg.instances.length} Inst)`
+        : `${state.channels.length} CH`;
+      document.getElementById('stepperChPill').textContent = cfg.enabled
+        ? `${footprint} CH (${cfg.instances.length} Inst)`
+        : `${state.channels.length} CH`;
+      document.getElementById('nextChLabel').textContent = pad2(totalActive + 1);
       document.getElementById('tableMetaMfg').textContent = state.manufacturer || 'Generic';
       document.getElementById('tableMetaShort').textContent = state.shortName || 'FIX1';
-      document.getElementById('statusDmxFootprint').textContent = `DMX Footprint: 1 – ${total}`;
+      document.getElementById('statusDmxFootprint').textContent = cfg.enabled
+        ? `DMX Footprint: 1 – ${footprint} (${cfg.instances.length} Instance)`
+        : `DMX Footprint: 1 – ${footprint}`;
       document.getElementById('inlineCatalogTotal').textContent = ATTRIBUTE_LIBRARY.length;
       document.getElementById('statusCatalogCount').innerHTML = `Library: <span class="text-ma-yellow">${ATTRIBUTE_LIBRARY.length} Attribute MA2</span> (10 Kategori)`;
 
-      renderTableRows();
+      renderModuleBar();
+
+      const showInstanceTab = cfg.enabled && cfg.activeTab === 'instances';
+      const tableCard = document.getElementById('channelTableCard');
+      const imPanel = document.getElementById('instanceManagerPanel');
+      if (tableCard) tableCard.classList.toggle('hidden', showInstanceTab);
+      if (imPanel) imPanel.classList.toggle('hidden', !showInstanceTab);
+
+      if (showInstanceTab) {
+        renderInstanceManager();
+      } else {
+        renderTableRows();
+      }
       updateValidationBadges();
     }
 
     function renderTableRows() {
       const tbody = document.getElementById('channelTableBody');
       if (!tbody) return;
-      const total = state.channels.length;
+      const list = getActiveEditorChannels();
+      const total = list.length;
 
-      tbody.innerHTML = state.channels.map((ch, idx) => {
+      tbody.innerHTML = list.map((ch, idx) => {
         const chNum = idx + 1;
         const meta = getAttr(ch.attrKey);
         const cat = getCatStyle(meta.category);
@@ -2127,7 +3067,8 @@
     }
 
     function updateChannelDmx(idx, field, rawVal) {
-      const ch = state.channels[idx];
+      const list = getActiveEditorChannels();
+      const ch = list[idx];
       if (!ch) return;
       ch[field] = rawVal === '' ? '' : Number(rawVal);
 
@@ -2149,40 +3090,47 @@
     }
 
     function toggleChannel16Bit(idx, checked) {
-      const ch = state.channels[idx];
+      const list = getActiveEditorChannels();
+      const ch = list[idx];
       if (!ch) return;
       ch.is16Bit = checked;
       if (checked && !ch.fineCh) {
-        ch.fineCh = idx + 2 <= state.channels.length ? idx + 2 : '';
+        ch.fineCh = idx + 2 <= list.length ? idx + 2 : '';
       }
       renderEditor();
     }
 
     function updateChannelFine(idx, rawVal) {
-      const ch = state.channels[idx];
+      const list = getActiveEditorChannels();
+      const ch = list[idx];
       if (!ch) return;
       ch.fineCh = rawVal === '' ? '' : parseInt(rawVal, 10);
       updateValidationBadges();
     }
 
     function addChannelRow() {
-      if (state.channels.length >= 512) {
+      const list = getActiveEditorChannels();
+      if (list.length >= 512) {
         showToast('Maksimal 512 channel dalam 1 Universe DMX', 'error');
         return;
       }
-      state.channels.push(makeChannel('dummy'));
-      state.setupChannelCount = state.channels.length;
+      const wasContig = state.instanceConfig.enabled && areInstancesContiguous();
+      list.push(makeChannel('dummy'));
+      if (wasContig) repackSequentialInstancePatches();
+      state.setupChannelCount = getTotalDmxFootprint();
       renderEditor();
-      showToast(`CH ${pad2(state.channels.length)} ditambahkan`, 'info');
+      showToast(`CH ${pad2(list.length)} ditambahkan`, 'info');
     }
 
     function duplicateChannelRow(idx) {
-      if (state.channels.length >= 512) {
+      const list = getActiveEditorChannels();
+      if (list.length >= 512) {
         showToast('Maksimal 512 channel DMX', 'error');
         return;
       }
-      const src = state.channels[idx];
+      const src = list[idx];
       if (!src) return;
+      const wasContig = state.instanceConfig.enabled && areInstancesContiguous();
       const copy = makeChannel(src.attrKey, {
         is16Bit: false,
         fineCh: '',
@@ -2192,29 +3140,34 @@
         physTo: src.physTo,
         ranges: src.ranges.map((r) => ({ ...r })),
       });
-      state.channels.splice(idx + 1, 0, copy);
-      state.setupChannelCount = state.channels.length;
+      list.splice(idx + 1, 0, copy);
+      if (wasContig) repackSequentialInstancePatches();
+      state.setupChannelCount = getTotalDmxFootprint();
       renderEditor();
       showToast(`CH ${pad2(idx + 1)} diduplikasi ke CH ${pad2(idx + 2)}`, 'info');
     }
 
     function deleteChannelRow(idx) {
-      if (state.channels.length <= 1) {
+      const list = getActiveEditorChannels();
+      if (list.length <= 1) {
         showToast('Minimal harus ada 1 channel DMX', 'error');
         return;
       }
-      state.channels.splice(idx, 1);
-      state.setupChannelCount = state.channels.length;
+      const wasContig = state.instanceConfig.enabled && areInstancesContiguous();
+      list.splice(idx, 1);
+      if (wasContig) repackSequentialInstancePatches();
+      state.setupChannelCount = getTotalDmxFootprint();
       renderEditor();
       showToast(`Baris CH ${pad2(idx + 1)} dihapus`, 'info');
     }
 
     function moveChannelRow(idx, dir) {
+      const list = getActiveEditorChannels();
       const target = idx + dir;
-      if (target < 0 || target >= state.channels.length) return;
-      const temp = state.channels[idx];
-      state.channels[idx] = state.channels[target];
-      state.channels[target] = temp;
+      if (target < 0 || target >= list.length) return;
+      const temp = list[idx];
+      list[idx] = list[target];
+      list[target] = temp;
       renderEditor();
     }
 
@@ -2230,6 +3183,66 @@
 
     function applyPresetTemplate(id) {
       closeQuickTemplateMenu();
+      if (id === 'ledbar8_rgb') {
+        state.fixtureName = 'LED Bar 8x3 Pixel RGB';
+        state.shortName = 'BAR8X3';
+        state.manufacturer = 'Generic';
+        state.channels = buildTemplateRows('auto', 8);
+        state.instanceConfig.enabled = true;
+        state.instanceConfig.includeMainModule = false;
+        state.instanceConfig.activeTab = 'instances';
+        state.instanceConfig.blockCount = 8;
+        state.instanceConfig.layoutType = 'line_x';
+        state.instanceConfig.gridCols = 8;
+        state.instanceConfig.spacing = 0.15;
+        state.instanceConfig.parentToMain = false;
+        state.instanceConfig.cellChannels = buildCellPresetChannels('rgb', 3);
+        autoGenerateInstances();
+        state.setupChannelCount = getTotalDmxFootprint();
+        state.generator.modeName = '24Ch 8-Block';
+        state.generator.customFilename = '';
+        renderStepper('editor');
+        renderEditor();
+        showToast('Template Multi-Instance LED Bar 8× RGB (24 Ch) dimuat', 'success');
+        return;
+      }
+      if (id === 'wash4_rgbw') {
+        state.fixtureName = 'Wash Moving 4-Zone RGBW';
+        state.shortName = 'WASH4Z';
+        state.manufacturer = 'Generic';
+        state.channels = [
+          makeChannel('pan', { fineCh: 9 }),
+          makeChannel('tilt', { fineCh: 10 }),
+          makeChannel('pos_speed'),
+          makeChannel('dimmer'),
+          makeChannel('strobe'),
+          makeChannel('zoom'),
+          makeChannel('macro'),
+          makeChannel('control'),
+          makeChannel('pan_fine'),
+          makeChannel('tilt_fine'),
+          makeChannel('lamp_control'),
+          makeChannel('reset'),
+        ];
+        state.instanceConfig.enabled = true;
+        state.instanceConfig.includeMainModule = true;
+        state.instanceConfig.activeTab = 'instances';
+        state.instanceConfig.blockCount = 4;
+        state.instanceConfig.layoutType = 'grid';
+        state.instanceConfig.gridCols = 2;
+        state.instanceConfig.spacing = 0.2;
+        state.instanceConfig.parentToMain = true;
+        state.instanceConfig.cellChannels = buildCellPresetChannels('rgbw', 4);
+        autoGenerateInstances();
+        state.setupChannelCount = getTotalDmxFootprint();
+        state.generator.modeName = '28Ch Multi';
+        state.generator.customFilename = '';
+        renderStepper('editor');
+        renderEditor();
+        showToast('Template Multi-Instance Wash Moving + 4× RGBW Block (28 Ch) dimuat', 'success');
+        return;
+      }
+
       const presets = {
         par7:      { name: 'Par LED 54x3W RGBW',    short: 'PAR54',  mode: '7Ch Mode',  toast: 'Template Par LED RGBW (7 Ch) dimuat' },
         beam16:    { name: 'Beam 230 7R',           short: 'BM230',  mode: '16Ch Mode', toast: 'Template Beam Moving Head (16 Ch) dimuat' },
@@ -2240,6 +3253,9 @@
       state.fixtureName = p.name;
       state.shortName = p.short;
       state.manufacturer = 'Generic';
+      state.instanceConfig.enabled = false;
+      state.instanceConfig.activeTab = 'main';
+      state.instanceConfig.instances = [];
       state.channels = buildTemplateRows(id);
       state.setupChannelCount = state.channels.length;
       state.generator.modeName = p.mode;
@@ -2368,7 +3384,8 @@
       const q = (document.getElementById('attrSearchInput').value || '').toLowerCase().trim();
       document.getElementById('clearAttrSearchBtn').classList.toggle('hidden', !q);
 
-      const currentKey = state.activePopoverRow !== null ? state.channels[state.activePopoverRow]?.attrKey : null;
+      const activeList = getActiveEditorChannels();
+      const currentKey = state.activePopoverRow !== null ? activeList[state.activePopoverRow]?.attrKey : null;
       const cats = state.activePopoverCat === 'all' ? CATEGORY_ORDER : [state.activePopoverCat];
 
       let html = '';
@@ -2442,18 +3459,19 @@
 
     function chooseRowAttribute(attrKey) {
       const idx = state.activePopoverRow;
-      if (idx === null || !state.channels[idx]) return;
+      const list = getActiveEditorChannels();
+      if (idx === null || !list[idx]) return;
       const meta = getAttr(attrKey);
       const fresh = makeChannel(attrKey);
 
-      state.channels[idx].attrKey = meta.key;
-      state.channels[idx].isFinePartner = meta.key.endsWith('_fine');
-      state.channels[idx].defaultVal = meta.def;
-      state.channels[idx].highlightVal = meta.hl;
-      state.channels[idx].physFrom = fresh.physFrom;
-      state.channels[idx].physTo = fresh.physTo;
-      if (fresh.ranges.length > 0 && state.channels[idx].ranges.length === 0) {
-        state.channels[idx].ranges = fresh.ranges;
+      list[idx].attrKey = meta.key;
+      list[idx].isFinePartner = meta.key.endsWith('_fine');
+      list[idx].defaultVal = meta.def;
+      list[idx].highlightVal = meta.hl;
+      list[idx].physFrom = fresh.physFrom;
+      list[idx].physTo = fresh.physTo;
+      if (fresh.ranges.length > 0 && list[idx].ranges.length === 0) {
+        list[idx].ranges = fresh.ranges;
       }
 
       closeAttrPopover();
@@ -2464,7 +3482,8 @@
        SIDE DRAWER: EDIT DMX RANGE (CHANNEL SETS)
        ===================================================================== */
     function openRangeDrawer(rowIndex) {
-      const ch = state.channels[rowIndex];
+      const list = getActiveEditorChannels();
+      const ch = list[rowIndex];
       if (!ch) return;
 
       state.activeDrawerRow = rowIndex;
@@ -2684,8 +3703,9 @@
 
     function saveRangeDrawer() {
       const idx = state.activeDrawerRow;
-      if (idx === null || !state.channels[idx]) return;
-      const ch = state.channels[idx];
+      const list = getActiveEditorChannels();
+      if (idx === null || !list[idx]) return;
+      const ch = list[idx];
       const defPhys = getDefaultPhysRange(ch.attrKey);
       const rawFrom = parseFloat(document.getElementById('drawerPhysFrom')?.value);
       const rawTo = parseFloat(document.getElementById('drawerPhysTo')?.value);
@@ -2705,23 +3725,9 @@
     /* =====================================================================
        SCREEN 04: GRANDMA2 XML GENERATOR ENGINE
        ===================================================================== */
-    function buildGrandMA2Xml() {
-      const verParts = (state.generator.version || '3.9.60').split('.');
-      const majorV = verParts[0] || '3';
-      const minorV = verParts[1] || '9';
-      const streamV = verParts[2] || '60';
-      const nowIso = new Date().toISOString().split('.')[0];
-
-      const name = escXml(state.fixtureName);
-      const short = escXml(state.shortName || 'FIX1');
-      const mfg = escXml(state.manufacturer || 'Generic');
-      const mode = escXml(state.generator.modeName || 'Standard');
-      const incSets = state.generator.includeSets;
-      const incPhys = state.generator.includePhysical;
-      const pretty = state.generator.prettyPrint;
-
+    function buildChannelTypesXml(channelList, incSets, incPhys, pretty, indent = '        ') {
       const pairedFineChannels = new Set();
-      state.channels.forEach((ch) => {
+      channelList.forEach((ch) => {
         if (ch.is16Bit && parseInt(ch.fineCh, 10) >= 1) {
           pairedFineChannels.add(parseInt(ch.fineCh, 10));
         }
@@ -2730,7 +3736,7 @@
       const blocks = [];
       let ctIndex = 0;
 
-      state.channels.forEach((ch, idx) => {
+      channelList.forEach((ch, idx) => {
         const coarseNum = idx + 1;
         const meta = getAttr(ch.attrKey);
 
@@ -2755,11 +3761,13 @@
           : [];
 
         if (pretty) {
-          const setsBlock = sets.length > 0 ? '\n' + sets.map((s) => `            ${s}`).join('\n') + '\n          ' : '';
+          const innerIndent = indent + '  ';
+          const setIndent = innerIndent + '  ';
+          const setsBlock = sets.length > 0 ? '\n' + sets.map((s) => `${setIndent}${s}`).join('\n') + `\n${innerIndent}` : '';
           blocks.push(
-`        <ChannelType index="${ctIndex}" attribute="${meta.ma2Id}" feature="${meta.feature}" preset="${meta.preset}" coarse="${coarseNum}"${fineAttr} default="${defVal}"${hlAttr}>
-          <ChannelFunction index="0" from="${fnFrom}" to="${fnTo}" min_dmx_24="0" max_dmx_24="16777215"${physAttr} subattribute="${meta.ma2Id}" attribute="${meta.ma2Id}" feature="${meta.feature}" preset="${meta.preset}">${setsBlock}</ChannelFunction>
-        </ChannelType>`
+`${indent}<ChannelType index="${ctIndex}" attribute="${meta.ma2Id}" feature="${meta.feature}" preset="${meta.preset}" coarse="${coarseNum}"${fineAttr} default="${defVal}"${hlAttr}>
+${innerIndent}<ChannelFunction index="0" from="${fnFrom}" to="${fnTo}" min_dmx_24="0" max_dmx_24="16777215"${physAttr} subattribute="${meta.ma2Id}" attribute="${meta.ma2Id}" feature="${meta.feature}" preset="${meta.preset}">${setsBlock}</ChannelFunction>
+${indent}</ChannelType>`
           );
         } else {
           blocks.push(
@@ -2768,6 +3776,97 @@
         }
         ctIndex++;
       });
+
+      return blocks;
+    }
+
+    function buildGrandMA2Xml() {
+      const verParts = (state.generator.version || '3.9.60').split('.');
+      const majorV = verParts[0] || '3';
+      const minorV = verParts[1] || '9';
+      const streamV = verParts[2] || '60';
+      const nowIso = new Date().toISOString().split('.')[0];
+
+      const name = escXml(state.fixtureName);
+      const short = escXml(state.shortName || 'FIX1');
+      const mfg = escXml(state.manufacturer || 'Generic');
+      const mode = escXml(state.generator.modeName || 'Standard');
+      const incSets = state.generator.includeSets;
+      const incPhys = state.generator.includePhysical;
+      const pretty = state.generator.prettyPrint;
+      const cfg = state.instanceConfig;
+
+      let modulesXmlPretty = '';
+      let modulesXmlCompact = '';
+      let instancesXmlPretty = '';
+      let instancesXmlCompact = '';
+
+      if (!cfg.enabled) {
+        const blocks = buildChannelTypesXml(state.channels, incSets, incPhys, pretty, '        ');
+        modulesXmlPretty = `      <Module index="0" name="Main Module" class="Headmover" beamtype="Spot" beam_angle="15" beam_intensity="10000">\n${blocks.join('\n')}\n      </Module>`;
+        modulesXmlCompact = `<Module index="0" name="Main Module" class="Headmover">${blocks.join('')}</Module>`;
+        instancesXmlPretty = `      <Instance index="0" module_index="0" />`;
+        instancesXmlCompact = `<Instance index="0" module_index="0" />`;
+      } else {
+        const moduleDefs = [];
+        const roleToModIdx = {};
+        if (cfg.includeMainModule) {
+          roleToModIdx.main = moduleDefs.length;
+          moduleDefs.push({
+            index: moduleDefs.length,
+            name: 'Main Module',
+            cls: 'Headmover',
+            beamtype: 'Spot',
+            beamAngle: '15',
+            beamIntensity: '10000',
+            channels: state.channels,
+          });
+        }
+        roleToModIdx.cell = moduleDefs.length;
+        moduleDefs.push({
+          index: moduleDefs.length,
+          name: 'Block Cell',
+          cls: 'LED',
+          beamtype: 'Wash',
+          beamAngle: '25',
+          beamIntensity: '5000',
+          channels: ensureCellChannels(),
+        });
+        if (!cfg.includeMainModule) roleToModIdx.main = roleToModIdx.cell;
+
+        if (pretty) {
+          modulesXmlPretty = moduleDefs.map((m) => {
+            const chBlocks = buildChannelTypesXml(m.channels, incSets, incPhys, true, '        ');
+            return `      <Module index="${m.index}" name="${escXml(m.name)}" class="${m.cls}" beamtype="${m.beamtype}" beam_angle="${m.beamAngle}" beam_intensity="${m.beamIntensity}">\n${chBlocks.join('\n')}\n      </Module>`;
+          }).join('\n');
+        } else {
+          modulesXmlCompact = moduleDefs.map((m) => {
+            const chBlocks = buildChannelTypesXml(m.channels, incSets, incPhys, false);
+            return `<Module index="${m.index}" name="${escXml(m.name)}" class="${m.cls}">${chBlocks.join('')}</Module>`;
+          }).join('');
+        }
+
+        const instList = cfg.instances && cfg.instances.length > 0
+          ? cfg.instances
+          : [{ moduleRole: cfg.includeMainModule ? 'main' : 'cell', patch: 1, x: 0, y: 0, z: 0, parentInstance: null }];
+
+        const instLines = instList.map((inst, idx) => {
+          const modIdx = roleToModIdx[inst.moduleRole] ?? 0;
+          const patch = Math.max(1, parseInt(inst.patch, 10) || 1);
+          const xVal = Number.isFinite(Number(inst.x)) ? Number(inst.x) : 0;
+          const yVal = Number.isFinite(Number(inst.y)) ? Number(inst.y) : 0;
+          const zVal = Number.isFinite(Number(inst.z)) ? Number(inst.z) : 0;
+          const parentNum = inst.parentInstance !== null && inst.parentInstance !== undefined && inst.parentInstance !== ''
+            ? parseInt(inst.parentInstance, 10)
+            : NaN;
+          const parentAttr = Number.isInteger(parentNum) && parentNum >= 0 && parentNum !== idx
+            ? ` parent_instance="${parentNum}"`
+            : '';
+          return `<Instance index="${idx}" module_index="${modIdx}" patch="${patch}" X="${xVal}" Y="${yVal}" Z="${zVal}"${parentAttr} />`;
+        });
+        instancesXmlPretty = instLines.map((l) => `      ${l}`).join('\n');
+        instancesXmlCompact = instLines.join('');
+      }
 
       if (pretty) {
         return `<?xml version="1.0" encoding="utf-8"?>
@@ -2778,12 +3877,10 @@
       <Info type="Revision" date="${nowIso}">Generated by grandMA2 XML Fixture Builder</Info>
     </InfoItems>
     <Modules index="0">
-      <Module index="0" name="Main Module" class="Headmover" beamtype="Spot" beam_angle="15" beam_intensity="10000">
-${blocks.join('\n')}
-      </Module>
+${modulesXmlPretty}
     </Modules>
     <Instances index="1">
-      <Instance index="0" module_index="0" />
+${instancesXmlPretty}
     </Instances>
     <Wheels index="2" />
     <AutoPresets index="3" />
@@ -2791,7 +3888,7 @@ ${blocks.join('\n')}
 </MA>`;
       }
 
-      return `<?xml version="1.0" encoding="utf-8"?><MA xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://schemas.malighting.de/grandma2/xml/MA" major_vers="${majorV}" minor_vers="${minorV}" stream_vers="${streamV}"><Info datetime="${nowIso}" showfile="grandMA2_XML_Fixture_Builder" /><FixtureType index="0" name="${name}" short_name="${short}" manufacturer="${mfg}" mode="${mode}"><Modules index="0"><Module index="0" name="Main Module" class="Headmover">${blocks.join('')}</Module></Modules><Instances index="1"><Instance index="0" module_index="0" /></Instances></FixtureType></MA>`;
+      return `<?xml version="1.0" encoding="utf-8"?><MA xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://schemas.malighting.de/grandma2/xml/MA" major_vers="${majorV}" minor_vers="${minorV}" stream_vers="${streamV}"><Info datetime="${nowIso}" showfile="grandMA2_XML_Fixture_Builder" /><FixtureType index="0" name="${name}" short_name="${short}" manufacturer="${mfg}" mode="${mode}"><Modules index="0">${modulesXmlCompact}</Modules><Instances index="1">${instancesXmlCompact}</Instances></FixtureType></MA>`;
     }
 
     function highlightXml(raw) {
@@ -2837,14 +3934,27 @@ ${blocks.join('\n')}
         dot.className = 'w-2.5 h-2.5 rounded-full bg-ma-error';
         score.className = 'text-[11px] font-mono text-[#FCA5A5] bg-[#2B1215] px-2 py-0.5 rounded border border-ma-error/40';
       }
-      score.textContent = `${v.passed}/4 Lolos`;
+      score.textContent = `${v.passed}/${v.totalChecks} Lolos`;
 
       const checks = [
         { ok: v.hasName, text: `Identitas Fixture valid (${state.manufacturer} • ${state.shortName})` },
-        { ok: v.hasRows, text: `Total ${v.totalCh} Channel (DMX Footprint 1–${v.footprint})` },
+        {
+          ok: v.hasRows,
+          text: v.isMulti
+            ? `Footprint ${v.footprint} CH (${v.instanceCount} Instance • ${state.instanceConfig.includeMainModule ? `Main ${state.channels.length} CH + ` : ''}Cell ${ensureCellChannels().length} CH)`
+            : `Total ${v.totalCh} Channel (DMX Footprint 1–${v.footprint})`,
+        },
         { ok: v.dmxOk,   text: v.dmxOk ? 'Seluruh nilai Default & Highlight valid (0–255)' : `Ada ${v.dmxErrorCount} nilai DMX di luar rentang 0–255` },
         { ok: v.fineOk,  text: v.fineOk ? 'Pasangan 16-bit Coarse/Fine bebas konflik' : `Ada ${v.fineErrorCount} konflik channel Fine 16-bit` },
       ];
+      if (v.isMulti) {
+        checks.push({
+          ok: v.instancesOk,
+          text: v.instancesOk
+            ? `Instance Manager (${v.instanceCount} Instance) bebas bentrok DMX`
+            : `Ada ${v.overlapCount} bentrok / ${v.invalidPatchCount} patch invalid di Instance Manager`,
+        });
+      }
 
       document.getElementById('genValList').innerHTML = checks.map((c) => `
         <li class="flex items-start gap-2">
@@ -2863,14 +3973,13 @@ ${blocks.join('\n')}
       document.getElementById('optIncludePhysical').checked = state.generator.includePhysical;
       document.getElementById('optPrettyPrint').checked = state.generator.prettyPrint;
 
-      document.getElementById('genMapCount').textContent = `${state.channels.length} CH`;
-      document.getElementById('genMapList').innerHTML = state.channels.map((ch, idx) => {
+      const renderSummaryRow = (ch, idx, chLabelPrefix = 'CH') => {
         const meta = getAttr(ch.attrKey);
         const cat = getCatStyle(meta.category);
         return `
           <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-ma-canvas border border-ma-border/80 text-xs">
             <div class="flex items-center gap-2 min-w-0">
-              <span class="font-mono text-[11px] text-ma-muted">CH ${pad2(idx + 1)}</span>
+              <span class="font-mono text-[11px] text-ma-muted">${chLabelPrefix} ${pad2(idx + 1)}</span>
               <span class="text-ma-text truncate">${meta.label}</span>
               ${ch.is16Bit && ch.fineCh ? `<span class="font-mono text-[10px] text-[#38BDF8] bg-[#0F293A] px-1.5 py-0.5 rounded">Fine:${pad2(ch.fineCh)}</span>` : ''}
               ${hasCustomPhysDisplay(ch, meta.key) ? `<span class="font-mono text-[10px] text-ma-yellow bg-[#3B2F0B]/70 px-1.5 py-0.5 rounded">${formatPhysLabel(ch)}</span>` : ''}
@@ -2881,7 +3990,30 @@ ${blocks.join('\n')}
             </div>
           </div>
         `;
-      }).join('');
+      };
+
+      if (!v.isMulti) {
+        document.getElementById('genMapCount').textContent = `${state.channels.length} CH`;
+        document.getElementById('genMapList').innerHTML = state.channels.map((ch, idx) => renderSummaryRow(ch, idx)).join('');
+      } else {
+        const cfg = state.instanceConfig;
+        const cellList = ensureCellChannels();
+        document.getElementById('genMapCount').textContent = `${v.footprint} CH (${v.instanceCount} Inst)`;
+        let mapHtml = '';
+        if (cfg.includeMainModule) {
+          mapHtml += `<div class="text-[10px] font-mono uppercase tracking-wider text-[#38BDF8] pt-1">Main Module (${state.channels.length} CH)</div>`;
+          mapHtml += state.channels.map((ch, idx) => renderSummaryRow(ch, idx, 'M')).join('');
+        }
+        mapHtml += `<div class="text-[10px] font-mono uppercase tracking-wider text-ma-yellow pt-2">Block / Cell Module (${cellList.length} CH)</div>`;
+        mapHtml += cellList.map((ch, idx) => renderSummaryRow(ch, idx, 'C')).join('');
+        mapHtml += `<div class="text-[10px] font-mono uppercase tracking-wider text-ma-muted pt-2">Instance Schedule (${cfg.instances.length})</div>`;
+        mapHtml += cfg.instances.map((inst, idx) => {
+          const len = getModuleChannelList(inst.moduleRole).length;
+          const p = parseInt(inst.patch, 10) || 1;
+          return `<div class="flex items-center justify-between px-2.5 py-1 rounded bg-ma-canvas/70 border border-ma-border/60 font-mono text-[11px] text-ma-muted"><span class="text-ma-text">#${idx} ${inst.moduleRole.toUpperCase()}</span><span>DMX ${p}–${p + len - 1}</span></div>`;
+        }).join('');
+        document.getElementById('genMapList').innerHTML = mapHtml;
+      }
 
       updateLiveXmlPreview();
     }
@@ -2923,7 +4055,9 @@ ${blocks.join('\n')}
       const v = getValidation();
 
       document.getElementById('dlFilenameText').textContent = getEffectiveFilename();
-      document.getElementById('dlBadgeChannels').textContent = `${v.totalCh} Channels`;
+      document.getElementById('dlBadgeChannels').textContent = v.isMulti
+        ? `${v.footprint} CH (${v.instanceCount} Inst)`
+        : `${v.totalCh} Channels`;
       document.getElementById('dlBadgeSize').textContent = `${stats.kb} KB`;
       document.getElementById('dlBadgeVersion').textContent = `grandMA2 v${state.generator.version}`;
 
@@ -2969,6 +4103,7 @@ ${blocks.join('\n')}
           shortName: state.shortName,
           generator: state.generator,
           channels: state.channels,
+          instanceConfig: state.instanceConfig,
         };
         const filename = getEffectiveFilename().replace(/\.xml$/i, '_backup.json');
         const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json;charset=utf-8' });
@@ -3007,8 +4142,21 @@ ${blocks.join('\n')}
       state.fixtureName = '';
       state.manufacturer = '';
       state.shortName = '';
+      state.setupArchitecture = 'single';
       state.setupChannelCount = 16;
       state.channels = buildTemplateRows('beam16');
+      state.instanceConfig = {
+        enabled: false,
+        activeTab: 'main',
+        includeMainModule: true,
+        blockCount: 4,
+        layoutType: 'line_x',
+        gridCols: 2,
+        spacing: 0.2,
+        parentToMain: true,
+        cellChannels: [],
+        instances: [],
+      };
       state.generator.modeName = 'Standard';
       state.generator.customFilename = '';
       navigateTo('setup');
@@ -3047,13 +4195,73 @@ ${blocks.join('\n')}
         state.manufacturer = data.manufacturer || 'Generic';
         state.shortName = (data.shortName || 'IMP1').toUpperCase();
         state.channels = data.channels.map((c) => makeChannel(c.attrKey || 'dummy', c));
-        state.setupChannelCount = state.channels.length;
+        if (data.instanceConfig && data.instanceConfig.enabled) {
+          const ic = data.instanceConfig;
+          state.instanceConfig = {
+            enabled: true,
+            activeTab: 'instances',
+            includeMainModule: Boolean(ic.includeMainModule),
+            blockCount: parseInt(ic.blockCount, 10) || 4,
+            layoutType: ic.layoutType || 'line_x',
+            gridCols: parseInt(ic.gridCols, 10) || 2,
+            spacing: Number(ic.spacing) || 0.2,
+            parentToMain: Boolean(ic.parentToMain),
+            cellChannels: Array.isArray(ic.cellChannels) && ic.cellChannels.length > 0
+              ? ic.cellChannels.map((c) => makeChannel(c.attrKey || 'dummy', c))
+              : buildCellPresetChannels('rgbw', 4),
+            instances: Array.isArray(ic.instances) ? ic.instances.map((inst) => ({ ...inst })) : [],
+          };
+          if (state.instanceConfig.instances.length === 0) autoGenerateInstances();
+        } else {
+          state.instanceConfig.enabled = false;
+          state.instanceConfig.activeTab = 'main';
+          state.instanceConfig.instances = [];
+        }
+        state.setupChannelCount = getTotalDmxFootprint();
         if (data.generator) Object.assign(state.generator, data.generator);
         navigateTo('editor');
         showToast(`Proyek JSON "${state.fixtureName}" dimuat`, 'success');
       } catch (err) {
         showToast('Format file backup JSON tidak valid', 'error');
       }
+    }
+
+    function parseModuleChannelNodes(containerEl) {
+      const chNodes = Array.from(containerEl.querySelectorAll('ChannelType'));
+      return chNodes.map((node) => {
+        const ma2Id = (node.getAttribute('attribute') || 'DUMMY').toUpperCase();
+        const match = ATTRIBUTE_LIBRARY.find((a) => a.ma2Id === ma2Id) || getAttr('dummy');
+        const fine = node.getAttribute('fine');
+        const defVal = parseInt(node.getAttribute('default'), 10);
+        const hlPct = parseFloat(node.getAttribute('highlight_value'));
+        const cf = node.querySelector('ChannelFunction');
+        const rawPf = cf ? parseFloat(cf.getAttribute('physfrom')) : NaN;
+        const rawPt = cf ? parseFloat(cf.getAttribute('physto')) : NaN;
+        const rawFnFrom = cf ? parseFloat(cf.getAttribute('from')) : NaN;
+        const rawFnTo = cf ? parseFloat(cf.getAttribute('to')) : NaN;
+        const defPhys = getDefaultPhysRange(match.key);
+        const physFrom = Number.isFinite(rawPf)
+          ? rawPf
+          : ((match.key === 'pan' || match.key === 'tilt') && Number.isFinite(rawFnFrom) ? rawFnFrom : defPhys.physFrom);
+        const physTo = Number.isFinite(rawPt)
+          ? rawPt
+          : ((match.key === 'pan' || match.key === 'tilt') && Number.isFinite(rawFnTo) ? rawFnTo : defPhys.physTo);
+
+        const sets = Array.from(node.querySelectorAll('ChannelSet')).map((s) => ({
+          name: s.getAttribute('name') || 'Function',
+          from: parseInt(s.getAttribute('from_dmx'), 10) || 0,
+          to: parseInt(s.getAttribute('to_dmx'), 10) || 0,
+        }));
+        return makeChannel(match.key, {
+          is16Bit: Boolean(fine),
+          fineCh: fine ? parseInt(fine, 10) : '',
+          defaultVal: isNaN(defVal) ? match.def : Math.max(0, Math.min(255, defVal)),
+          highlightVal: isNaN(hlPct) ? match.hl : Math.round((Math.max(0, Math.min(100, hlPct)) / 100) * 255),
+          physFrom,
+          physTo,
+          ranges: sets,
+        });
+      });
     }
 
     function parseMa2Xml(raw, fileName) {
@@ -3067,44 +4275,64 @@ ${blocks.join('\n')}
         state.shortName = (ft.getAttribute('short_name') || 'IMP1').toUpperCase();
         state.generator.modeName = ft.getAttribute('mode') || 'Standard';
 
-        const chNodes = Array.from(doc.querySelectorAll('ChannelType'));
-        if (chNodes.length === 0) throw new Error('No ChannelType');
+        const modNodes = Array.from(ft.querySelectorAll('Modules > Module'));
+        const instNodes = Array.from(ft.querySelectorAll('Instances > Instance'));
+        const isMulti = modNodes.length > 1 || instNodes.length > 1;
 
-        state.channels = chNodes.map((node) => {
-          const ma2Id = (node.getAttribute('attribute') || 'DUMMY').toUpperCase();
-          const match = ATTRIBUTE_LIBRARY.find((a) => a.ma2Id === ma2Id) || getAttr('dummy');
-          const fine = node.getAttribute('fine');
-          const defVal = parseInt(node.getAttribute('default'), 10);
-          const hlPct = parseFloat(node.getAttribute('highlight_value'));
-          const cf = node.querySelector('ChannelFunction');
-          const rawPf = cf ? parseFloat(cf.getAttribute('physfrom')) : NaN;
-          const rawPt = cf ? parseFloat(cf.getAttribute('physto')) : NaN;
-          const rawFnFrom = cf ? parseFloat(cf.getAttribute('from')) : NaN;
-          const rawFnTo = cf ? parseFloat(cf.getAttribute('to')) : NaN;
-          const defPhys = getDefaultPhysRange(match.key);
-          const physFrom = Number.isFinite(rawPf)
-            ? rawPf
-            : ((match.key === 'pan' || match.key === 'tilt') && Number.isFinite(rawFnFrom) ? rawFnFrom : defPhys.physFrom);
-          const physTo = Number.isFinite(rawPt)
-            ? rawPt
-            : ((match.key === 'pan' || match.key === 'tilt') && Number.isFinite(rawFnTo) ? rawFnTo : defPhys.physTo);
-
-          const sets = Array.from(node.querySelectorAll('ChannelSet')).map((s) => ({
-            name: s.getAttribute('name') || 'Function',
-            from: parseInt(s.getAttribute('from_dmx'), 10) || 0,
-            to: parseInt(s.getAttribute('to_dmx'), 10) || 0,
+        if (isMulti && modNodes.length >= 1) {
+          const parsedModules = modNodes.map((m) => ({
+            index: parseInt(m.getAttribute('index'), 10),
+            channels: parseModuleChannelNodes(m),
           }));
-          return makeChannel(match.key, {
-            is16Bit: Boolean(fine),
-            fineCh: fine ? parseInt(fine, 10) : '',
-            defaultVal: isNaN(defVal) ? match.def : Math.max(0, Math.min(255, defVal)),
-            highlightVal: isNaN(hlPct) ? match.hl : Math.round((Math.max(0, Math.min(100, hlPct)) / 100) * 255),
-            physFrom,
-            physTo,
-            ranges: sets,
-          });
-        });
+          if (parsedModules.every((m) => m.channels.length === 0)) throw new Error('No ChannelType');
 
+          const hasMain = parsedModules.length >= 2;
+          const mainMod = hasMain ? parsedModules[0] : null;
+          const cellMod = hasMain ? parsedModules[1] : parsedModules[0];
+          const mainIdxNum = mainMod ? (Number.isInteger(mainMod.index) ? mainMod.index : 0) : -1;
+
+          state.channels = hasMain && mainMod.channels.length > 0 ? mainMod.channels : buildTemplateRows('auto', 8);
+          state.instanceConfig.enabled = true;
+          state.instanceConfig.includeMainModule = hasMain;
+          state.instanceConfig.cellChannels = cellMod.channels.length > 0 ? cellMod.channels : buildCellPresetChannels('rgbw', 4);
+          state.instanceConfig.activeTab = 'instances';
+
+          if (instNodes.length > 0) {
+            state.instanceConfig.instances = instNodes.map((node, i) => {
+              const modIdx = parseInt(node.getAttribute('module_index'), 10);
+              const patch = parseInt(node.getAttribute('patch'), 10);
+              const rawParent = node.getAttribute('parent_instance');
+              const parsedParent = rawParent !== null && rawParent !== '' ? parseInt(rawParent, 10) : null;
+              return {
+                moduleRole: hasMain && (modIdx === mainIdxNum || (isNaN(modIdx) && i === 0)) ? 'main' : 'cell',
+                patch: Number.isInteger(patch) && patch >= 1 ? patch : 1,
+                x: parseFloat(node.getAttribute('X')) || 0,
+                y: parseFloat(node.getAttribute('Y')) || 0,
+                z: parseFloat(node.getAttribute('Z')) || 0,
+                parentInstance: Number.isInteger(parsedParent) ? parsedParent : null,
+              };
+            });
+            state.instanceConfig.blockCount = Math.max(1, state.instanceConfig.instances.filter((x) => x.moduleRole === 'cell').length);
+            state.instanceConfig.parentToMain = hasMain && state.instanceConfig.instances.some((x) => x.moduleRole === 'cell' && x.parentInstance !== null);
+          } else {
+            state.instanceConfig.blockCount = 4;
+            autoGenerateInstances();
+          }
+
+          state.setupChannelCount = getTotalDmxFootprint();
+          state.generator.customFilename = '';
+          navigateTo('editor');
+          showToast(`XML Multi-Instance "${state.fixtureName}" (${state.setupChannelCount} CH, ${state.instanceConfig.instances.length} Instance) berhasil diimpor`, 'success');
+          return;
+        }
+
+        const parsedSingle = parseModuleChannelNodes(doc);
+        if (parsedSingle.length === 0) throw new Error('No ChannelType');
+
+        state.instanceConfig.enabled = false;
+        state.instanceConfig.activeTab = 'main';
+        state.instanceConfig.instances = [];
+        state.channels = parsedSingle;
         state.setupChannelCount = state.channels.length;
         state.generator.customFilename = '';
         navigateTo('editor');
@@ -3401,6 +4629,38 @@ ${blocks.join('\n')}
 
         const cleanName = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
 
+        const mappedChannels = payload.channels.map((c) => {
+          const meta = getAttr(c.attrKey || 'dummy');
+          const fineNum = Number(c.fineCh);
+          const hasFine = Boolean(c.is16Bit) && Number.isInteger(fineNum) && fineNum >= 1;
+          const defPhys = getDefaultPhysRange(meta.key);
+          const pf = Number.isFinite(Number(c.physFrom)) ? Number(c.physFrom) : defPhys.physFrom;
+          const pt = Number.isFinite(Number(c.physTo)) ? Number(c.physTo) : defPhys.physTo;
+
+          return makeChannel(meta.key, {
+            manualLabel: c.manualLabel || '',
+            is16Bit: hasFine,
+            fineCh: hasFine ? fineNum : '',
+            isFinePartner: Boolean(c.isFinePartner || meta.key.endsWith('_fine')),
+            defaultVal: isValidDmx(c.defaultVal) ? Number(c.defaultVal) : meta.def,
+            highlightVal: isValidDmx(c.highlightVal) ? Number(c.highlightVal) : meta.hl,
+            physFrom: pf,
+            physTo: pt,
+            ranges: Array.isArray(c.ranges)
+              ? c.ranges.map((r) => ({
+                  name: (r.name || 'Function').trim(),
+                  from: Math.max(0, Math.min(255, parseInt(r.from, 10) || 0)),
+                  to: Math.max(0, Math.min(255, parseInt(r.to, 10) || 0)),
+                }))
+              : [],
+          });
+        });
+
+        const blockCount = parseInt(payload.blockCount, 10) || 0;
+        const mainCount = parseInt(payload.mainChannelCount, 10) || 0;
+        const cellCount = parseInt(payload.cellChannelCount, 10) || 0;
+        const isMulti = Boolean(payload.isMultiInstance) && blockCount >= 2 && cellCount >= 1 && (mainCount + cellCount <= mappedChannels.length);
+
         aiCurrentScanData = {
           source: 'gemini',
           model: payload.model || 'gemini-2.5-flash',
@@ -3411,32 +4671,11 @@ ${blocks.join('\n')}
           confidence: Number(payload.confidence) || 92,
           notes: payload.notes || '',
           warnings: Array.isArray(payload.warnings) ? payload.warnings : [],
-          channels: payload.channels.map((c) => {
-            const meta = getAttr(c.attrKey || 'dummy');
-            const fineNum = Number(c.fineCh);
-            const hasFine = Boolean(c.is16Bit) && Number.isInteger(fineNum) && fineNum >= 1;
-            const defPhys = getDefaultPhysRange(meta.key);
-            const pf = Number.isFinite(Number(c.physFrom)) ? Number(c.physFrom) : defPhys.physFrom;
-            const pt = Number.isFinite(Number(c.physTo)) ? Number(c.physTo) : defPhys.physTo;
-
-            return makeChannel(meta.key, {
-              manualLabel: c.manualLabel || '',
-              is16Bit: hasFine,
-              fineCh: hasFine ? fineNum : '',
-              isFinePartner: Boolean(c.isFinePartner || meta.key.endsWith('_fine')),
-              defaultVal: isValidDmx(c.defaultVal) ? Number(c.defaultVal) : meta.def,
-              highlightVal: isValidDmx(c.highlightVal) ? Number(c.highlightVal) : meta.hl,
-              physFrom: pf,
-              physTo: pt,
-              ranges: Array.isArray(c.ranges)
-                ? c.ranges.map((r) => ({
-                    name: (r.name || 'Function').trim(),
-                    from: Math.max(0, Math.min(255, parseInt(r.from, 10) || 0)),
-                    to: Math.max(0, Math.min(255, parseInt(r.to, 10) || 0)),
-                  }))
-                : [],
-            });
-          }),
+          isMultiInstance: isMulti,
+          blockCount: isMulti ? blockCount : 1,
+          mainChannelCount: isMulti ? mainCount : mappedChannels.length,
+          cellChannelCount: isMulti ? cellCount : 0,
+          channels: mappedChannels,
         };
 
         setAiModalState('ready');
@@ -3534,9 +4773,14 @@ ${blocks.join('\n')}
       document.getElementById('aiDetectedNameInput').value = fixtureName;
       document.getElementById('aiDetectedShortInput').value = shortName;
       document.getElementById('aiDetectedModeTag').textContent = modeName || `${channels.length}Ch`;
+      const multiLabel = aiCurrentScanData.isMultiInstance
+        ? ` • Multi-Instance (${aiCurrentScanData.mainChannelCount > 0 ? `Main ${aiCurrentScanData.mainChannelCount}CH + ` : ''}${aiCurrentScanData.blockCount}×${aiCurrentScanData.cellChannelCount}CH Block)`
+        : '';
       document.getElementById('aiDetectedSummary').textContent =
-        `${channels.length} CH • ${rangeTotal} ChannelSets${pair16Count > 0 ? ` • ${pair16Count}× 16-bit` : ''}`;
-      document.getElementById('aiApplyBtnText').textContent = `Terapkan ke Tabel Channel (${channels.length} CH) →`;
+        `${channels.length} CH • ${rangeTotal} ChannelSets${pair16Count > 0 ? ` • ${pair16Count}× 16-bit` : ''}${multiLabel}`;
+      document.getElementById('aiApplyBtnText').textContent = aiCurrentScanData.isMultiInstance
+        ? `Terapkan ke Instance Manager (${aiCurrentScanData.blockCount} Block) →`
+        : `Terapkan ke Tabel Channel (${channels.length} CH) →`;
 
       const warnBox = document.getElementById('aiWarningsBox');
       if (warnings && warnings.length > 0) {
@@ -3599,7 +4843,7 @@ ${blocks.join('\n')}
       state.fixtureName = aiCurrentScanData.fixtureName || 'Scanned Fixture';
       state.shortName = (aiCurrentScanData.shortName || 'SCAN1').toUpperCase().slice(0, 12);
       state.manufacturer = aiCurrentScanData.manufacturer || 'Generic';
-      state.channels = aiCurrentScanData.channels.map((c) => {
+      const cloneScanChan = (c) => {
         const defPhys = getDefaultPhysRange(c.attrKey);
         return makeChannel(c.attrKey, {
           manualLabel: c.manualLabel || '',
@@ -3612,7 +4856,44 @@ ${blocks.join('\n')}
           physTo: Number.isFinite(Number(c.physTo)) ? Number(c.physTo) : defPhys.physTo,
           ranges: Array.isArray(c.ranges) ? c.ranges.map((r) => ({ ...r })) : [],
         });
-      });
+      };
+
+      const isMulti = Boolean(aiCurrentScanData.isMultiInstance)
+        && aiCurrentScanData.blockCount >= 2
+        && aiCurrentScanData.cellChannelCount >= 1
+        && (aiCurrentScanData.mainChannelCount + aiCurrentScanData.cellChannelCount <= aiCurrentScanData.channels.length);
+
+      if (isMulti) {
+        const mainCnt = aiCurrentScanData.mainChannelCount || 0;
+        const cellCnt = aiCurrentScanData.cellChannelCount;
+        const blockCnt = aiCurrentScanData.blockCount;
+        state.channels = mainCnt > 0
+          ? aiCurrentScanData.channels.slice(0, mainCnt).map(cloneScanChan)
+          : buildTemplateRows('auto', 8);
+        state.instanceConfig.enabled = true;
+        state.instanceConfig.includeMainModule = mainCnt > 0;
+        state.instanceConfig.cellChannels = aiCurrentScanData.channels.slice(mainCnt, mainCnt + cellCnt).map(cloneScanChan);
+        state.instanceConfig.blockCount = blockCnt;
+        state.instanceConfig.layoutType = 'line_x';
+        state.instanceConfig.gridCols = Math.max(1, Math.ceil(Math.sqrt(blockCnt)));
+        state.instanceConfig.spacing = 0.2;
+        state.instanceConfig.parentToMain = mainCnt > 0;
+        state.instanceConfig.activeTab = 'instances';
+        autoGenerateInstances();
+        state.setupChannelCount = getTotalDmxFootprint();
+        state.generator.modeName = aiCurrentScanData.modeName || `${state.setupChannelCount}Ch Multi`;
+        state.generator.customFilename = '';
+
+        closeAiScannerModal();
+        navigateTo('editor');
+        showToast(`Berhasil menerapkan Multi-Instance (${blockCnt} Block, ${state.setupChannelCount} CH) ke Instance Manager!`, 'success');
+        return;
+      }
+
+      state.instanceConfig.enabled = false;
+      state.instanceConfig.activeTab = 'main';
+      state.instanceConfig.instances = [];
+      state.channels = aiCurrentScanData.channels.map(cloneScanChan);
       state.setupChannelCount = state.channels.length;
       state.generator.modeName = aiCurrentScanData.modeName || `${state.channels.length}Ch AI Scan`;
       state.generator.customFilename = '';
